@@ -1,10 +1,10 @@
 /**
  * BFL page module: huddle
- * Frontend prototype only — not an authenticated backend.
+ * Member and guest interactions.
  */
 import { initializeNavigation } from '../navigation.js';
 import { byId as el, escapeHtml, cloneData as copy, showToast } from '../common.js';
-import { readJson, writeJson } from '../storage.js';
+import { readJson, writeJson, member } from '../member-store.js';
 
 initializeNavigation('huddle');
 
@@ -31,11 +31,11 @@ initializeNavigation('huddle');
 let posts = copy(defaultPosts), activeFilter = 'all', openReplyId = null;
   try {
     const saved = readJson(STORAGE_KEY);
-    if (Array.isArray(saved) && saved.length <= 100 && saved.every(p => p && typeof p.id === 'string' && typeof p.title === 'string' && Array.isArray(p.replies))) {
+    if (Array.isArray(saved) && saved.every(p => p && typeof p.id === 'string' && typeof p.title === 'string' && Array.isArray(p.replies))) {
       posts = saved;
     }
   } catch(_) { /* Storage may be disabled; in-memory mode still works. */ }
-  function persist() { writeJson(STORAGE_KEY, posts); }
+  function persist() { return writeJson(STORAGE_KEY, posts); }
   const toast = message => showToast(el('bflHuddleToast'), { messageElement: el('bflHuddleToastText'), message, delay: 2800 });
   function categoryLabel(kind) { return kind==='announcements'?'Announcements':kind==='weekly-challenge'?'Weekly challenge':'Conversation'; }
   function render() {
@@ -76,29 +76,30 @@ let posts = copy(defaultPosts), activeFilter = 'all', openReplyId = null;
   }
   function setFilter(value) {activeFilter=value;openReplyId=null;render();}
   document.querySelectorAll('.bfl-huddle-tab').forEach(tab => tab.addEventListener('click',()=>setFilter(tab.dataset.filter)));
-  el('bflPostList').addEventListener('click', event => {
+  el('bflPostList').addEventListener('click', async event => {
     const button=event.target.closest('button[data-action]'); if(!button) return;
     const post=posts.find(p=>p.id===button.dataset.id); if(!post) return;
-    if(button.dataset.action==='like') {post.liked=!post.liked;post.likes=Math.max(0,Number(post.likes)||0)+(post.liked?1:-1);persist();render();}
+    if(button.dataset.action==='like') {post.liked=!post.liked;post.likes=Math.max(0,Number(post.likes)||0)+(post.liked?1:-1);if (!await persist()) return;render();}
     if(button.dataset.action==='reply') { openReplyId=openReplyId===post.id?null:post.id;render(); if(openReplyId)el('bflReplyInput-'+post.id)?.focus(); }
   });
-  el('bflPostList').addEventListener('submit', event => {
+  el('bflPostList').addEventListener('submit', async event => {
     const form=event.target.closest('form[data-action="submit-reply"]'); if(!form)return;
     event.preventDefault();if(!form.reportValidity())return;
     const post=posts.find(p=>p.id===form.dataset.id);if(!post)return;
     const response=form.elements.reply.value.trim();if(response.length<2)return;
     if(!Array.isArray(post.replies))post.replies=[];
-    post.replies.push({author:'Jordan Carter',text:response.slice(0,700)}); persist();render();
-    el('bfl-post-'+post.id)?.scrollIntoView({behavior:'smooth',block:'nearest'});toast('Demo reply added to this browser.');
+    post.replies.push({author: member ? 'You' : 'Jordan Carter',text:response.slice(0,700)}); if (!await persist()) return;render();
+    el('bfl-post-'+post.id)?.scrollIntoView({behavior:'smooth',block:'nearest'});toast('Demo reply added.');
   });
-  el('bflPostForm').addEventListener('submit', event => {
+  el('bflPostForm').addEventListener('submit', async event => {
     event.preventDefault();const form=event.currentTarget;if(!form.reportValidity())return;
     const title=el('bflPostTitle').value.trim(),body=el('bflPostBody').value.trim();
     if(title.length<3||body.length<5)return;
     const category=el('bflPostCategory').value==='weekly-challenge'?'weekly-challenge':'general';
-    posts.unshift({id:'demo-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),author:'Jordan Carter',role:'Demo participant · Just now',category,title:title.slice(0,120),body:body.slice(0,1200),likes:0,liked:false,replies:[]});
-    persist();setFilter('all');form.reset();bootstrap.Modal.getOrCreateInstance(el('bflNewPostModal')).hide();
-    el('bflPostList').scrollIntoView({behavior:'smooth',block:'start'});toast('Demo conversation created in this browser.');
+    if (posts.length >= 100) { toast('Your practice space holds up to 100 conversations.'); return; }
+    posts.unshift({id:'demo-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),author: member ? 'You' : 'Jordan Carter',role:'Demo participant · Just now',category,title:title.slice(0,120),body:body.slice(0,1200),likes:0,liked:false,replies:[]});
+    if (!await persist()) return;setFilter('all');form.reset();bootstrap.Modal.getOrCreateInstance(el('bflNewPostModal')).hide();
+    el('bflPostList').scrollIntoView({behavior:'smooth',block:'start'});toast('Demo conversation created.');
   });
   const replyModal = bootstrap.Modal.getOrCreateInstance(el('bflReplyModal'));
   el('bflJoinConversation').addEventListener('click', () => {
@@ -109,7 +110,7 @@ let posts = copy(defaultPosts), activeFilter = 'all', openReplyId = null;
     replyModal.show();
   });
   el('bflReplyModal').addEventListener('shown.bs.modal', () => el('bflReplyText').focus());
-  el('bflReplyForm').addEventListener('submit', event => {
+  el('bflReplyForm').addEventListener('submit', async event => {
     event.preventDefault();
     const form = event.currentTarget;
     if (!form.reportValidity()) return;
@@ -121,10 +122,10 @@ let posts = copy(defaultPosts), activeFilter = 'all', openReplyId = null;
     }
     const post = posts.find(p => p.id === 'weekly');
     if (!post) return;
-    post.replies.push({author: 'Jordan Carter', text: text.slice(0, 700)});
-    if (!writeJson(STORAGE_KEY, posts)) {
+    post.replies.push({author: member ? 'You' : 'Jordan Carter', text: text.slice(0, 700)});
+    if (!await writeJson(STORAGE_KEY, posts)) {
       post.replies.pop();
-      el('bflReplyError').textContent = 'Your reply could not be saved in this browser. Please try again.';
+      el('bflReplyError').textContent = 'Your reply could not be saved. Please try again.';
       el('bflReplyError').hidden = false;
       return;
     }
@@ -133,7 +134,7 @@ let posts = copy(defaultPosts), activeFilter = 'all', openReplyId = null;
     render();
     form.reset();
     replyModal.hide();
-    toast('Demo reply saved in this browser.');
+    toast('Demo reply saved.');
   });
   render();
 })();

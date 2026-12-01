@@ -89,8 +89,24 @@
 <main class="bfl-content" id="mainContent">
 <div class="bfl-eyebrow">Built For Life / Member Portal</div>
 <h1 class="bfl-page-heading">Your family. Your journey.</h1>
-<p class="bfl-welcome">Manage your prototype profile and explore the sign-in experience.</p>
+<p class="bfl-welcome">Sign in to your member account or explore the demo profile.</p>
 <div class="row g-4 bfl-account-grid align-items-stretch">
+<div class="col-12">
+<section class="bfl-account-card" aria-labelledby="memberAccountTitle">
+<h2 class="bfl-account-side-title" id="memberAccountTitle">Member account</h2>
+<p class="bfl-account-side-copy" id="bflAuthStatus" role="status">Checking your session…</p>
+<form id="bflSignIn" hidden>
+<div class="row g-3">
+<div class="col-md-6"><label class="form-label" for="bflEmail">Email</label><input class="form-control" id="bflEmail" type="email" autocomplete="username" required></div>
+<div class="col-md-6"><label class="form-label" for="bflPassword">Password</label><input class="form-control" id="bflPassword" type="password" autocomplete="current-password" required></div>
+</div>
+<button class="bfl-account-switch mt-3" type="submit">Sign in</button>
+</form>
+<div id="bflMemberActions" hidden>
+<button class="bfl-account-outline" data-bs-target="#bflSignOutModal" data-bs-toggle="modal" type="button">Sign out <i aria-hidden="true" class="bi bi-box-arrow-right"></i></button>
+</div>
+</section>
+</div>
 <div class="col-12 col-xl-7">
 <section aria-labelledby="accountDetailsTitle" class="bfl-account-card">
 <div class="bfl-account-identity">
@@ -102,7 +118,7 @@
 </div>
 <div class="bfl-account-row">
 <label class="bfl-account-label" for="bflAgePathway">Age pathway</label>
-<select aria-label="Choose demo age pathway" class="form-select bfl-account-select" id="bflAgePathway">
+<select aria-label="Choose age pathway" class="form-select bfl-account-select" id="bflAgePathway">
 <option value="6–8">6–8</option>
 <option value="9–11">9–11</option>
 <option value="12–14">12–14</option>
@@ -125,9 +141,6 @@
 <button class="bfl-account-switch" id="bflSwitchRole" type="button">
                 Switch demo role <i aria-hidden="true" class="bi bi-people"></i>
 </button>
-<button class="bfl-account-outline" data-bs-target="#bflSignOutModal" data-bs-toggle="modal" type="button">
-                Sign out <i aria-hidden="true" class="bi bi-box-arrow-right"></i>
-</button>
 </div>
 </section>
 </div>
@@ -136,7 +149,7 @@
 <p class="bfl-account-eyebrow">Prototype controls</p>
 <h2 class="bfl-account-side-title" id="prototypeControlsTitle">A safe space to explore.</h2>
 <p class="bfl-account-side-copy">Your changes use this browser’s local storage. Demo roles share the same sample profile and do not have separate permissions.</p>
-<p class="bfl-account-side-copy">No real youth records, account credentials, subscriptions, or card information are collected.</p>
+<p class="bfl-account-side-copy">The demo uses fictional participant and membership details.</p>
 <button class="bfl-account-outline bfl-account-reset" id="bflResetDemoData" type="button">
               Reset demo data <i aria-hidden="true" class="bi bi-arrow-repeat"></i>
 </button>
@@ -151,17 +164,17 @@
 <p class="bfl-page-footer-tagline"><i aria-hidden="true" class="bi bi-shield-check"></i> Athletics Serving a Greater Purpose.</p>
 </footer>
 </div>
-<!-- The prototype has no real authentication session to sign out of. -->
 <div aria-hidden="true" aria-labelledby="bflSignOutModalTitle" class="modal fade" id="bflSignOutModal" tabindex="-1">
 <div class="modal-dialog modal-dialog-centered">
 <div class="modal-content">
 <div class="modal-header">
-<h2 class="modal-title fs-5" id="bflSignOutModalTitle">Prototype sign-out</h2>
+<h2 class="modal-title fs-5" id="bflSignOutModalTitle">Sign out?</h2>
 <button aria-label="Close" class="btn-close" data-bs-dismiss="modal" type="button"></button>
 </div>
-<div class="modal-body">This is a local prototype. No real account session exists yet, so there is nothing to sign out of.</div>
+<div class="modal-body">End your member session in this browser?</div>
 <div class="modal-footer">
-<button class="btn btn-dark" data-bs-dismiss="modal" type="button">Got it</button>
+<button class="btn btn-outline-secondary" data-bs-dismiss="modal" type="button">Cancel</button>
+<button class="btn btn-dark" data-bs-dismiss="modal" id="bflConfirmSignOut" type="button">Sign out</button>
 </div>
 </div>
 </div>

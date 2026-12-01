@@ -1,10 +1,11 @@
 /**
  * BFL page module: help-faqs
- * Frontend prototype only — not an authenticated backend.
+ * Member and guest interactions.
  */
 import { initializeNavigation } from '../navigation.js';
 import { showToast } from '../common.js';
-import { readJson, writeJson } from '../storage.js';
+import { supabase } from '../supabase-client.js';
+import { readJson, writeJson, member } from '../member-store.js';
 
 initializeNavigation('help-faqs');
 
@@ -38,7 +39,14 @@ initializeNavigation('help-faqs');
   const feedbackForm = document.getElementById('bflFaqFeedbackForm');
   const feedbackMessage = document.getElementById('bflFaqFeedbackMessage');
 
-  feedbackForm.addEventListener('submit', event => {
+  const submit = feedbackForm.querySelector('button[type="submit"]');
+  let pending = null;
+  if (member) {
+    feedbackForm.querySelector('.text-secondary').textContent = 'Submit your feedback to Built For Life administrators. Please leave out sensitive information.';
+    document.getElementById('bflFaqFeedbackTitle').textContent = 'Member feedback';
+    submit.textContent = 'Submit feedback';
+  }
+  feedbackForm.addEventListener('submit', async event => {
     event.preventDefault();
     if (!feedbackForm.reportValidity()) return;
     const entry = {
@@ -48,20 +56,32 @@ initializeNavigation('help-faqs');
     };
     if (!entry.message) { feedbackMessage.focus(); return; }
     const key = 'bfl-faq-feedback-demo-v1';
+    if (submit.disabled) return;
+    submit.disabled = true;
     let saved = false;
     try {
-      const existing = readJson(key, []);
-      const entries = Array.isArray(existing) ? existing : [];
-      entries.push(entry);
-      saved = writeJson(key, entries.slice(-30));
-    } catch (_) { /* Private browsing or storage restrictions can prevent saving. */ }
-    bootstrap.Modal.getOrCreateInstance(feedbackModal).hide();
-    feedbackForm.reset();
+      if (member) {
+        if (!pending || pending.category !== entry.category || pending.message !== entry.message) {
+          pending = {id:crypto.randomUUID(), user_id:member.id, category:entry.category, message:entry.message};
+        }
+        const {error} = await supabase.from('member_feedback').insert(pending);
+        saved = !error || error.code === '23505';
+        if (saved) pending = null;
+      } else {
+        const entries = readJson(key, []);
+        saved = await writeJson(key, [...entries, entry].slice(-30));
+      }
+    } catch { saved = false; }
+    finally { submit.disabled = false; }
+    if (saved) {
+      bootstrap.Modal.getOrCreateInstance(feedbackModal).hide();
+      feedbackForm.reset();
+    }
     showToast(document.getElementById('bflFaqToast'), {
       messageElement: document.getElementById('bflFaqToastText'),
       message: saved
-        ? 'Demo feedback saved in this browser only. It has not been sent to Built For Life.'
-        : 'Browser storage is unavailable. Your feedback was not saved or sent.',
+        ? (member ? 'Feedback submitted.' : 'Feedback draft saved.')
+        : 'Unable to save feedback. Please try again.',
       delay: 4700
     });
   });

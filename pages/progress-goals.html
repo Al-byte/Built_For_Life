@@ -89,7 +89,7 @@
 <button class="bfl-outline-action" id="bflSetGoal" type="button"><span>Set a goal</span><i aria-hidden="true" class="bi bi-plus-lg"></i></button>
 </div>
 <div class="bfl-notice-panel" role="note"><i aria-hidden="true" class="bi bi-shield-check"></i>
-<span>Jordan Carter is a fictional participant. Entries stay in this browser. Use sample information only.</span>
+<span>Sign in to save progress to your account. Guest entries stay in this browser.</span>
 </div>
 <section aria-labelledby="bflCommitmentsTitle">
 <div class="bfl-progress-section-head">
@@ -112,7 +112,7 @@
 </div>
 <label class="bfl-checkin-label" for="bflCheckinNotes">One win or one thing to work on</label>
 <textarea class="bfl-checkin-textarea" id="bflCheckinNotes" placeholder="Example: I paused before reacting during practice."></textarea>
-<button class="bfl-solid-button bfl-checkin-submit" id="bflSaveCheckin" type="button">Save demo check-in <i aria-hidden="true" class="bi bi-check-lg"></i></button>
+<button class="bfl-solid-button bfl-checkin-submit" id="bflSaveCheckin" type="button">Save check-in <i aria-hidden="true" class="bi bi-check-lg"></i></button>
 <div class="bfl-checkin-status" id="bflCheckinStatus" role="status"></div>
 </section>
 <section aria-labelledby="bflAcademicTitle" class="bfl-progress-panel">
@@ -120,7 +120,7 @@
 <h2 id="bflAcademicTitle">Academic snapshot</h2>
 <button class="bfl-grades-link" id="bflUpdateGrades" type="button">Update grades <i aria-hidden="true" class="bi bi-arrow-right"></i></button>
 </div>
-<p class="bfl-progress-muted bfl-grades-subhead">Sample grades · Self-reported progress</p>
+<p class="bfl-progress-muted bfl-grades-subhead">Self-reported progress</p>
 <div aria-live="polite" id="bflGradesList"></div>
 <h3 class="bfl-effort-title">Effort over time</h3>
 <div aria-label="Illustrative effort trend: five bars increasing over five weeks" class="bfl-chart" role="img">
@@ -158,11 +158,11 @@
 <button class="bfl-goal-dialog-close" type="button" data-bs-dismiss="modal" aria-label="Close"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
 </header>
 <div class="bfl-goal-dialog-body">
-<p class="bfl-grade-dialog-intro">Update sample percentages. These are self-reported demo records.</p>
+<p class="bfl-grade-dialog-intro">Enter your self-reported percentages.</p>
 <label for="bflGradeMath">Mathematics (%)</label><input class="form-control" id="bflGradeMath" type="number" min="0" max="100" step="1" required/>
 <label for="bflGradeLanguage">Language Arts (%)</label><input class="form-control" id="bflGradeLanguage" type="number" min="0" max="100" step="1" required/>
 <label for="bflGradeScience">Science (%)</label><input class="form-control" id="bflGradeScience" type="number" min="0" max="100" step="1" required/>
-<button class="bfl-goal-dialog-save" type="submit">Save sample grades <i class="bi bi-check-lg" aria-hidden="true"></i></button>
+<button class="bfl-goal-dialog-save" type="submit">Save grades <i class="bi bi-check-lg" aria-hidden="true"></i></button>
 </div></form></div></div>
 <div class="toast-container position-fixed bottom-0 end-0 p-3 bfl-toast-container"><div aria-live="polite" class="toast bfl-progress-toast" id="bflToast" role="status"><div class="d-flex"><div class="toast-body" id="bflToastBody"></div><button aria-label="Dismiss" class="btn-close btn-close-white m-auto me-2" data-bs-dismiss="toast" type="button"></button></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>

@@ -1,103 +1,98 @@
-/**
- * BFL page module: dashboard
- * Frontend prototype only — not an authenticated backend.
- */
-import { getStoredValue, setStoredValue } from '../storage.js';
+import { member, lesson, saveLesson, readJson, writeJson } from '../member-store.js';
+import { defaultProgressState, emptyProgressState } from '../progress-defaults.js';
+import { escapeHtml } from '../common.js';
 import { initializeNavigation } from '../navigation.js';
-
 
 initializeNavigation('dashboard');
 
+document.querySelector('[data-action="open-current"]').addEventListener('click', () => {
+  window.location.href = 'pages/weekly-playbook.html';
+});
+
+const key = 'bfl-progress-goals-prototype-v1';
+const state = readJson(key, structuredClone(member ? emptyProgressState : defaultProgressState));
+const list = document.getElementById('bflGoalsList');
+const stats = document.querySelectorAll('.bfl-stat-value');
+const pathway = readJson('bfl-account-demo-v1', {}).pathway || '6–8';
+const titles = {'6–8':'The Foundation Years','9–11':'The Building Years','12–14':'The Identity Years','15–17':'The Preparation Years'};
+document.querySelector('.bfl-pathway-subtitle').textContent = 'Ages ' + pathway;
+document.getElementById('pathwayHeading').textContent = titles[pathway];
+stats[3].textContent = pathway;
+stats[2].textContent = state.checkin.savedAt ? '1 logged' : '0 logged';
+if (member) document.querySelector('.bfl-welcome').textContent = 'Welcome back. Here’s your progress this week.';
+
+function renderGoals() {
+  list.innerHTML = state.goals.map((goal, index) => {
+    const done = Number(goal.done), target = Number(goal.target);
+    return `<div class="bfl-goal-row"><input class="bfl-goal-check" id="dashboard-goal-${index}" data-index="${index}" type="checkbox" ${done >= target ? 'checked' : ''}>
+      <div class="bfl-goal-info"><div class="bfl-goal-heading"><label class="bfl-goal-name" for="dashboard-goal-${index}">${escapeHtml(goal.name)}</label>
+      <span class="bfl-goal-count">${done} / ${target} ${escapeHtml(goal.unit)}</span></div>
+      <div class="bfl-goal-track" role="progressbar" aria-label="${escapeHtml(goal.name)}" aria-valuenow="${done}" aria-valuemin="0" aria-valuemax="${target}">
+      <div class="bfl-goal-fill" style="width:${Math.min(100,100*done/target)}%"></div></div></div></div>`;
+  }).join('') || 'Your goals will appear here.';
+  stats[1].textContent = state.goals.filter(goal => goal.done >= goal.target).length + ' / ' + state.goals.length;
+}
+list.addEventListener('change', async event => {
+  const goal = state.goals[Number(event.target.dataset.index)];
+  if (!goal) return;
+  const before = goal.done;
+  goal.done = event.target.checked ? goal.target : 0;
+  if (!await writeJson(key, state)) goal.done = before;
+  renderGoals();
+});
 const newGoalForm = document.getElementById('bflAddGoalForm');
-    newGoalForm.addEventListener('submit', event => {
-      event.preventDefault();
-      const input = document.getElementById('bflNewGoalName');
-      if (!newGoalForm.reportValidity()) return;
-      const target = Number(document.getElementById('bflNewGoalTarget').value);
-      const unit = document.getElementById('bflNewGoalUnit').value;
-      const category = document.getElementById('bflNewGoalCategory').value;
-      const name = input.value.trim();
-      if (!name) return;
-      const goalId = 'bflAddedGoal' + Date.now();
-      const row = document.createElement('div');
-      row.className = 'bfl-goal-row';
-      const checkbox = document.createElement('input');
-      checkbox.className = 'bfl-goal-check';
-      checkbox.type = 'checkbox';
-      checkbox.id = goalId;
-      checkbox.setAttribute('aria-label', 'Mark ' + name + ' complete');
-      const info = document.createElement('div');
-      info.className = 'bfl-goal-info';
-      const heading = document.createElement('div');
-      heading.className = 'bfl-goal-heading';
-      const label = document.createElement('label');
-      label.className = 'bfl-goal-name';
-      label.htmlFor = goalId;
-      label.textContent = name;
-      const count = document.createElement('span');
-      count.className = 'bfl-goal-count';
-      count.textContent = '0 / ' + target + ' ' + unit;
-      heading.append(label, count);
-      const track = document.createElement('div');
-      track.className = 'bfl-goal-track';
-      track.setAttribute('role', 'progressbar');
-      track.setAttribute('aria-label', name + ' progress');
-      track.setAttribute('aria-valuenow', '0');
-      track.setAttribute('aria-valuemin', '0');
-      track.setAttribute('aria-valuemax', String(target));
-      const fill = document.createElement('div');
-      fill.className = 'bfl-goal-fill';
-      fill.style.width = '0%';
-      track.appendChild(fill);
-      checkbox.addEventListener('change', () => {
-        const done = checkbox.checked;
-        fill.style.width = done ? '100%' : '0%';
-        count.textContent = (done ? target : 0) + ' / ' + target + ' ' + unit;
-        track.setAttribute('aria-valuenow', done ? String(target) : '0');
-      });
-      const pillar = document.createElement('small');
-      pillar.textContent = category;
-      info.append(heading, pillar, track);
-      row.append(checkbox, info);
-      document.getElementById('bflGoalsList').appendChild(row);
-      newGoalForm.reset();
-      bootstrap.Modal.getOrCreateInstance(document.getElementById('bflAddGoalModal')).hide();
-    });
+newGoalForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!newGoalForm.reportValidity()) return;
+  if (state.goals.length >= 15) { window.alert('You can track up to 15 goals.'); return; }
+  const name = document.getElementById('bflNewGoalName').value.trim();
+  if (!name) return;
+  state.goals.push({id:crypto.randomUUID(), name, target:Number(document.getElementById('bflNewGoalTarget').value),
+    unit:document.getElementById('bflNewGoalUnit').value, category:document.getElementById('bflNewGoalCategory').value,
+    done:0, description:''});
+  if (!await writeJson(key, state)) { state.goals.pop(); return; }
+  renderGoals();
+  newGoalForm.reset();
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('bflAddGoalModal')).hide();
+});
+renderGoals();
 
 // Both dashboard buttons use this single Bootstrap dialog.
 const lessonDialog = document.getElementById('bflDashboardLessonModal');
 const reflection = document.getElementById('bflDashboardReflection');
 const completeLesson = document.getElementById('bflDashboardCompleteLesson');
 const lessonStatus = document.getElementById('bflDashboardLessonStatus');
-const completionKey = 'bfl-playbook-demo-completed-2';
-const reflectionKey = 'bfl-playbook-demo-reflection-2';
-
 function refreshLessonCompletion() {
-  const completed = getStoredValue(completionKey) === 'yes';
-  completeLesson.disabled = completed;
-  completeLesson.innerHTML = (completed ? 'Lesson completed' : 'Complete lesson') +
-    ' <i class="bi bi-check-lg" aria-hidden="true"></i>';
+  const total = Number(lesson(1).completed) + Number(lesson(2).completed);
+  stats[0].textContent = total + ' / 4';
+  const donut = document.querySelector('.bfl-progress-donut');
+  donut.setAttribute('aria-valuenow', total * 25);
+  donut.style.background = `conic-gradient(#e9c852 ${total * 25}%, #ddd 0)`;
+  donut.querySelector('strong').textContent = total * 25 + '%';
+  document.querySelector('.bfl-progress-copy p').textContent = total + ' of 4 lessons complete';
+  [...document.querySelectorAll('.bfl-week-dot')].slice(0,2).forEach((dot, i) => {
+    const done = lesson(i+1).completed;
+    dot.classList.toggle('done', done);
+    dot.textContent = done ? '✓' : String(i+1);
+  });
+  completeLesson.textContent = lesson(2).completed ? 'Save reflection' : 'Complete lesson';
 }
 lessonDialog.addEventListener('show.bs.modal', () => {
-  reflection.value = getStoredValue(reflectionKey, '');
+  reflection.value = lesson(2).reflection;
   lessonStatus.hidden = true;
   refreshLessonCompletion();
 });
-lessonDialog.addEventListener('shown.bs.modal', () => {
-  lessonDialog.querySelector('.modal-content').scrollTop = 0;
-});
-reflection.addEventListener('input', () => {
-  if (!setStoredValue(reflectionKey, reflection.value)) {
-    lessonStatus.textContent = 'Your reflection could not be saved in this browser.';
-    lessonStatus.hidden = false;
-  }
-});
-completeLesson.addEventListener('click', () => {
-  const reflectionSaved = setStoredValue(reflectionKey, reflection.value);
-  const completed = setStoredValue(completionKey, 'yes');
+completeLesson.addEventListener('click', async () => {
+  const saved = await saveLesson(2, reflection.value, true);
   refreshLessonCompletion();
-  lessonStatus.textContent = completed
-    ? (reflectionSaved ? 'Lesson completed. Your reflection and progress are saved in this browser.' : 'Lesson completed, but your reflection could not be saved.')
-    : 'Your progress could not be saved in this browser. Please try again.';
+  lessonStatus.textContent = saved ? 'Lesson complete. Reflection saved.' : 'Unable to save your lesson.';
   lessonStatus.hidden = false;
+});
+refreshLessonCompletion();
+
+lessonDialog.addEventListener('hide.bs.modal', async () => {
+  const previous = lesson(2);
+  if (reflection.value !== previous.reflection) {
+    await saveLesson(2, reflection.value, previous.completed);
+  }
 });

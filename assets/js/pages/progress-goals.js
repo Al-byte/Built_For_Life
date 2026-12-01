@@ -1,11 +1,11 @@
 /**
  * BFL page module: progress-goals
- * Frontend prototype only — not an authenticated backend.
+ * Member and guest interactions.
  */
-import { defaultProgressState as defaults } from '../progress-defaults.js';
+import { emptyProgressState, defaultProgressState as defaults } from '../progress-defaults.js';
 import { initializeNavigation } from '../navigation.js';
 import { byId as el, escapeHtml, cloneData as clone, clampNumber as number, showToast } from '../common.js';
-import { readJson, writeJson } from '../storage.js';
+import { readJson, writeJson, member } from '../member-store.js';
 
 initializeNavigation('progress-goals');
 
@@ -15,7 +15,7 @@ initializeNavigation('progress-goals');
   const KEY = 'bfl-progress-goals-prototype-v1';
 
 
-let state = clone(defaults);
+let state = clone(member ? emptyProgressState : defaults);
   try {
     const stored = readJson(KEY);
     if(stored && Array.isArray(stored.goals) && stored.grades && stored.checkin){
@@ -48,13 +48,13 @@ const toast = message => showToast(el('bflToast'), { messageElement: el('bflToas
     const grades=[['Mathematics','math'],['Language Arts','language'],['Science','science']];
     el('bflGradesList').innerHTML=grades.map(([label,key])=>{
       const grade=number(state.grades[key],0,100);
-      return `<div class="bfl-grade-row"><span class="bfl-grade-name">${label}</span><span class="bfl-grade-value">${grade}%</span><div class="bfl-grade-track" role="progressbar" aria-label="${label} percentage" aria-valuenow="${grade}" aria-valuemin="0" aria-valuemax="100"><div class="bfl-grade-fill" style="width:${grade}%"></div></div></div>`;
+      return `<div class="bfl-grade-row"><span class="bfl-grade-name">${label}</span><span class="bfl-grade-value">${state.grades[key] == null ? '—' : grade+'%'}</span><div class="bfl-grade-track" role="progressbar" aria-label="${label} percentage" aria-valuenow="${grade}" aria-valuemin="0" aria-valuemax="100"><div class="bfl-grade-fill" style="width:${grade}%"></div></div></div>`;
     }).join('');
   }
   function renderCheckin(){
     document.querySelectorAll('[data-mood]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mood===state.checkin.mood)));
     el('bflCheckinNotes').value=state.checkin.notes||'';
-    el('bflCheckinStatus').textContent=state.checkin.savedAt?'Last saved in this browser: '+state.checkin.savedAt:'';
+    el('bflCheckinStatus').textContent=state.checkin.savedAt?'Last saved: '+state.checkin.savedAt:'';
   }
   let editing = null;
   const goalModal = bootstrap.Modal.getOrCreateInstance(el('bflGoalModal'));
@@ -77,17 +77,17 @@ const toast = message => showToast(el('bflToast'), { messageElement: el('bflToas
     goalModal.show();
   }
   el('bflSetGoal').addEventListener('click',()=>{
-    if(state.goals.length>=15){toast('This prototype allows up to 15 sample goals.');return;}
+    if(state.goals.length>=15){toast('You can track up to 15 goals.');return;}
     openGoal();
   });
-  el('bflGoalCards').addEventListener('click', e=>{
+  el('bflGoalCards').addEventListener('click', async e=>{
     const add=e.target.closest('[data-add-goal]');
     const edit=e.target.closest('[data-edit-goal]');
     if(add){const goal=state.goals.find(g=>g.id===add.dataset.addGoal);if(!goal)return;
-      goal.done=Math.min(goal.target,number(goal.done,0,999)+1);persist();renderGoals();toast('Sample goal progress updated.');}
+      goal.done=Math.min(goal.target,number(goal.done,0,999)+1);if (!await persist()) return;renderGoals();toast('Goal progress updated.');}
     if(edit)openGoal(edit.dataset.editGoal);
   });
-  el('bflGoalForm').addEventListener('submit',e=>{
+  el('bflGoalForm').addEventListener('submit',async e=>{
     e.preventDefault();
     if (!e.target.reportValidity()) return;
     const done=number(el('bflGoalDone').value,0,999), target=number(el('bflGoalTarget').value,1,Number(el('bflGoalTarget').max));
@@ -97,16 +97,16 @@ const toast = message => showToast(el('bflToast'), { messageElement: el('bflToas
     if(!item.name||!item.unit){e.target.reportValidity();return;}
     const index=state.goals.findIndex(g=>g.id===editing);
     if(index>=0)state.goals[index]=item;else state.goals.push(item);
-    persist();renderGoals();goalModal.hide();toast('Sample goal saved in this browser.');
+    if (!await persist()) return;renderGoals();goalModal.hide();toast('Goal saved.');
   });
   document.querySelectorAll('[data-mood]').forEach(button=>button.addEventListener('click',()=>{
     state.checkin.mood=button.dataset.mood;
     document.querySelectorAll('[data-mood]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
   }));
-  el('bflSaveCheckin').addEventListener('click',()=>{
+  el('bflSaveCheckin').addEventListener('click',async ()=>{
     state.checkin.notes=el('bflCheckinNotes').value.trim();
     state.checkin.savedAt=new Date().toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});
-    persist();renderCheckin();toast('Sample check-in saved to this browser.');
+    if (!await persist()) return;renderCheckin();toast('Check-in saved.');
   });
   el('bflUpdateGrades').addEventListener('click',()=>{
     el('bflGradeMath').value=state.grades.math;
@@ -114,9 +114,9 @@ const toast = message => showToast(el('bflToast'), { messageElement: el('bflToas
     el('bflGradeScience').value=state.grades.science;
     gradeModal.show();
   });
-  el('bflGradeForm').addEventListener('submit',e=>{
+  el('bflGradeForm').addEventListener('submit',async e=>{
     e.preventDefault();state.grades={math:number(el('bflGradeMath').value,0,100),language:number(el('bflGradeLanguage').value,0,100),science:number(el('bflGradeScience').value,0,100)};
-    persist();renderGrades();gradeModal.hide();toast('Sample grades updated in this browser.');
+    if (!await persist()) return;renderGrades();gradeModal.hide();toast('Grades updated.');
   });
   renderGoals();renderGrades();renderCheckin();
 })();

@@ -7,3 +7,7 @@ export const defaultProgressState = {
     ],
     grades:{math:86, language:91, science:88}, checkin:{mood:'on-track',notes:'',savedAt:''}
   };
+
+export const emptyProgressState = {
+  goals: [], grades: {}, checkin: {mood: '', notes: '', savedAt: ''}
+};

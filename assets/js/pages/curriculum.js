@@ -1,10 +1,10 @@
 /**
  * BFL page module: curriculum
- * Frontend prototype only — not an authenticated backend.
+ * Member and guest interactions.
  */
-import { defaultProgressState } from '../progress-defaults.js';
+import { emptyProgressState, defaultProgressState } from '../progress-defaults.js';
 import { initializeNavigation } from '../navigation.js';
-import { readJson, writeJson } from '../storage.js';
+import { readJson, writeJson, member } from '../member-store.js';
 
 initializeNavigation('curriculum');
 
@@ -118,11 +118,11 @@ initializeNavigation('curriculum');
       });
     }
     document.querySelectorAll('[data-age]').forEach(button => {
-      button.addEventListener('click', () => {
+      button.addEventListener('click', async () => {
         bflSelectedAge = button.dataset.age;
         try {
           const saved = readJson(bflAccountStorageKey, {});
-          writeJson(bflAccountStorageKey, {...saved, pathway:bflSelectedAge});
+          if (!await writeJson(bflAccountStorageKey, {...saved, pathway:bflSelectedAge})) return;
         } catch (error) { /* Works without local storage */ }
         bflRenderCurriculum();
       });
@@ -174,7 +174,7 @@ document.getElementById('bflRelatedGoal').addEventListener('click', () => {
   bootstrap.Modal.getOrCreateInstance(trainingPreview).hide();
 });
 relatedGoalModal.addEventListener('hidden.bs.modal', () => trainingTrigger?.focus());
-document.getElementById('bflRelatedGoalForm').addEventListener('submit', event => {
+document.getElementById('bflRelatedGoalForm').addEventListener('submit', async event => {
   event.preventDefault();
   const form = event.currentTarget;
   if (!form.reportValidity()) return;
@@ -182,7 +182,7 @@ document.getElementById('bflRelatedGoalForm').addEventListener('submit', event =
   const target = Number(document.getElementById('bflRelatedGoalTarget').value);
   if (!name || !Number.isInteger(target) || target < 1 || target > 20) return;
   const key = 'bfl-progress-goals-prototype-v1';
-  const state = readJson(key, JSON.parse(JSON.stringify(defaultProgressState)));
+  const state = readJson(key, structuredClone(member ? emptyProgressState : defaultProgressState));
   const status = document.getElementById('bflRelatedGoalStatus');
   status.hidden = false;
   if (!state || !Array.isArray(state.goals) || !state.grades || !state.checkin) {
@@ -190,7 +190,7 @@ document.getElementById('bflRelatedGoalForm').addEventListener('submit', event =
     return;
   }
   if (state.goals.length >= 15) {
-    status.textContent = 'This prototype allows up to 15 sample goals.';
+    status.textContent = 'You can track up to 15 goals.';
     return;
   }
   state.goals.push({
@@ -199,8 +199,8 @@ document.getElementById('bflRelatedGoalForm').addEventListener('submit', event =
     target, unit: document.getElementById('bflRelatedGoalUnit').value, done: 0,
     description: 'Related lesson: ' + document.getElementById('bflTrainingTitle').textContent
   });
-  if (!writeJson(key, state)) {
-    status.textContent = 'Your goal could not be saved in this browser. Please try again.';
+  if (!await writeJson(key, state)) {
+    status.textContent = 'Your goal could not be saved. Please try again.';
     return;
   }
   form.reset();

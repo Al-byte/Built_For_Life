@@ -45,20 +45,10 @@ assets/
 - Shared helpers are imported by page modules (`../navigation.js`, `../common.js`, `../storage.js`).
 - Bootstrap's CDN bundle is still loaded by each page before the ES module.
 
-## Preserved demo localStorage keys
+## Member data
 
-- `bfl-account-demo-v1`
-- `bfl-playbook-demo-completed-1` / `bfl-playbook-demo-completed-2`
-- `bfl-progress-goals-prototype-v1`
-- `bfl-huddle-prototype-v1`
-- `bfl-membership-demo-v1`
-- `bfl-faq-feedback-demo-v1`
+The browser client uses the publishable key for the Supabase development project `built-for-life-dev`. Serve the site over localhost or HTTPS. Existing members sign in on Account. Guest activity uses the original localStorage keys and stays separate from member accounts.
 
-These are for local **sample data only**, not for real user profiles, youth records, or authentication. Do not put secrets in frontend JS. Supabase integrations will need server-enforced permissions.
+Account displays the member profile and assigned roles. Dashboard, Curriculum, and Progress & Goals share goal records. Weekly Playbook and Dashboard share lesson completion and reflections. Members can also save their pathway, grades, latest check-in, private Huddle practice, and simulated plan selection. Membership previews confer no paid access. The playbook uses the sample release schedule.
 
-## Notes
-
-- Existing shared sidebar/footer HTML remains in each page; this refactor extracts JavaScript, **not** HTML templates.
-- Existing page-specific FAQ styles were moved into `bfl.css` without duplicating the other seven pages' styles.
-- Live dashboard goals are DOM-only as before. They do not persist until connected to a common data service.
-- Bootstrap icons and Google Fonts are fetched from their existing CDNs.
+The migrations in `supabase/migrations` extend the existing project, which already provides Auth, `profiles`, and `user_roles`. Row-level security restricts member records to their owner. Each write checks the previously loaded version so a stale tab must reload before it can overwrite a change. Members can submit feedback for administrators to read in `member_feedback`.

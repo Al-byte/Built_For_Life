@@ -1,10 +1,10 @@
 /**
  * BFL page module: weekly-playbook
- * Frontend prototype only — not an authenticated backend.
+ * Member and guest interactions.
  */
 import { initializeNavigation } from '../navigation.js';
 import { showToast } from '../common.js';
-import { getStoredValue, setStoredValue } from '../storage.js';
+import { lesson, saveLesson, readJson, member } from '../member-store.js';
 
 initializeNavigation('weekly-playbook');
 
@@ -29,13 +29,11 @@ initializeNavigation('weekly-playbook');
         messageElement: document.getElementById('bflToastMessage'), message
       });
     }
-    function demoCompleted(week) { return getStoredValue('bfl-playbook-demo-completed-'+week)==='yes'; }
-    function setCompleted(week) { setStoredValue('bfl-playbook-demo-completed-'+week,'yes'); }
     function refreshStatus() {
       for (const week of [1,2]) {
         const card = document.querySelector(`[data-week="${week}"]`);
         const step = document.querySelector(`[data-timeline="${week}"]`);
-        const done = week === 1 || demoCompleted(week);
+        const done = lesson(week).completed;
         card.dataset.state = done ? 'done' : 'ready';
         step.dataset.state = done ? 'done' : 'ready';
         step.querySelector('.bfl-playbook-timeline-dot').innerHTML = done ? '<i class="bi bi-check-lg" aria-hidden="true"></i>' : String(week);
@@ -57,9 +55,9 @@ initializeNavigation('weekly-playbook');
       document.getElementById('bflLessonModalPrompt').textContent = week === 1
         ? 'Your gifts are a starting point. Talent, intelligence, and athletic ability become meaningful when you develop them through consistent action. Production means doing something purposeful with what you have.'
         : 'Choose one gift and put it to work. Keep the action small enough to repeat at home, at school, or with your team. Record your effort in your weekly goals.';
-      document.getElementById('bflLessonReflection').value = getStoredValue('bfl-playbook-demo-reflection-' + week, '');
+      document.getElementById('bflLessonReflection').value = lesson(week).reflection;
       document.getElementById('bflLessonSaveStatus').hidden = true;
-      document.getElementById('bflMarkCompleted').innerHTML = (week === 1 || demoCompleted(week) ? 'Save reflection' : 'Complete lesson') + ' <i class="bi bi-check-lg" aria-hidden="true"></i>';
+      document.getElementById('bflMarkCompleted').innerHTML = (lesson(week).completed ? 'Save reflection' : 'Complete lesson') + ' <i class="bi bi-check-lg" aria-hidden="true"></i>';
       lessonModal.show();
     }));
     document.querySelectorAll('[data-unlock-details]').forEach(btn => btn.addEventListener('click', () => {
@@ -84,24 +82,15 @@ initializeNavigation('weekly-playbook');
       }, { once: true });
       lockedModal.hide();
     });
-    document.getElementById('bflMarkCompleted').addEventListener('click', () => {
+    document.getElementById('bflMarkCompleted').addEventListener('click', async () => {
       if (currentLesson == null) return;
-      const saved = setStoredValue('bfl-playbook-demo-reflection-' + currentLesson, document.getElementById('bflLessonReflection').value);
+      const saved = await saveLesson(currentLesson, document.getElementById('bflLessonReflection').value, true);
       const status = document.getElementById('bflLessonSaveStatus');
       status.hidden = false;
-      if (!saved) {
-        status.textContent = 'Your reflection could not be saved in this browser. Please try again.';
-        return;
-      }
-      if (currentLesson === 2 && !demoCompleted(2)) {
-        if (!setStoredValue('bfl-playbook-demo-completed-2', 'yes')) {
-          status.textContent = 'Reflection saved, but lesson completion could not be saved. Please try again.';
-          return;
-        }
-        refreshStatus();
-      }
+      if (!saved) { status.textContent = 'Unable to save this lesson.'; return; }
+      refreshStatus();
       document.getElementById('bflMarkCompleted').innerHTML = 'Save reflection <i class="bi bi-check-lg" aria-hidden="true"></i>';
-      status.textContent = 'Your reflection is saved in this browser.';
+      status.textContent = 'Your reflection is saved.';
 
     });
     lessonModalEl.addEventListener('shown.bs.modal', () => {
@@ -109,3 +98,5 @@ initializeNavigation('weekly-playbook');
     });
     refreshStatus();
   })();
+
+if (member) document.querySelector('.bfl-playbook-pathway').textContent = 'Ages ' + (readJson('bfl-account-demo-v1', {}).pathway || '6–8');

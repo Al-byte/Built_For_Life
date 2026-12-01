@@ -1,0 +1,106 @@
+import { supabase } from './supabase-client.js';
+import * as demo from './storage.js';
+
+const sections = {
+  'bfl-account-demo-v1': 'pathway',
+  'bfl-progress-goals-prototype-v1': 'progress',
+  'bfl-membership-demo-v1': 'plan_preview',
+  'bfl-huddle-prototype-v1': 'huddle_practice',
+  'bfl-faq-feedback-demo-v1': 'feedback_drafts',
+  'lesson1': 'lesson1',
+  'lesson2': 'lesson2'
+};
+const cache = new Map();
+export let member = null;
+export let profile = null;
+export let roles = [];
+let blocked = false;
+
+function warn(message) {
+  let notice = document.getElementById('member-storage-alert');
+  if (!notice) {
+    notice = document.createElement('div');
+    notice.id = 'member-storage-alert';
+    notice.className = 'alert alert-warning position-fixed top-0 start-50 translate-middle-x';
+    notice.style.zIndex = '2000';
+    notice.setAttribute('role', 'alert');
+    document.body.append(notice);
+  }
+  notice.textContent = message;
+}
+
+try {
+  const { data, error } = await supabase.auth.getSession();
+  if (error) throw error;
+  member = data.session?.user || null;
+  supabase.auth.onAuthStateChange((_event, session) => {
+    if ((session?.user.id || null) !== (member?.id || null)) {
+      blocked = true;
+      location.reload();
+    }
+  });
+  if (member) {
+    const [records, identity, assignments] = await Promise.all([
+      supabase.from('member_records').select('section,value,version').eq('user_id', member.id),
+      supabase.from('profiles').select('display_name').eq('id', member.id).maybeSingle(),
+      supabase.from('user_roles').select('role').eq('user_id', member.id)
+    ]);
+    for (const result of [records, identity, assignments]) if (result.error) throw result.error;
+    for (const row of records.data) cache.set(row.section, row);
+    profile = identity.data;
+    roles = assignments.data.map(row => row.role);
+    for (const avatar of document.querySelectorAll('.bfl-avatar, .bfl-account-identity-badge')) {
+      avatar.textContent = (profile?.display_name || 'Member').trim().split(/\s+/).slice(0,2).map(word => word[0]).join('').toUpperCase();
+    }
+  }
+} catch {
+  blocked = true;
+  warn('Member storage is unavailable. Reload before saving changes.');
+}
+window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
+
+export function readJson(key, fallback = null) {
+  if (blocked) return structuredClone(fallback);
+  if (!member) return demo.readJson(key, fallback);
+  return structuredClone(cache.get(sections[key])?.value ?? fallback);
+}
+
+export async function writeJson(key, value) {
+  if (blocked) return false;
+  if (!member) return demo.writeJson(key, value);
+  const section = sections[key];
+  const previous = cache.get(section);
+  const row = {user_id: member.id, section, value: structuredClone(value), version: crypto.randomUUID()};
+  document.body.inert = true;
+  try {
+    const table = supabase.from('member_records');
+    const request = previous
+      ? table.update({value: row.value, version: row.version}).eq('user_id', member.id).eq('section', section).eq('version', previous.version)
+      : table.insert(row);
+    const { error } = await request.select('version').single();
+    if (error) throw error;
+    cache.set(section, row);
+    return true;
+  } catch {
+    blocked = true;
+    warn('Save could not be confirmed. Copy any unsaved text, then reload to see the latest changes.');
+    return false;
+  } finally {
+    document.body.inert = false;
+  }
+}
+
+export function lesson(week) {
+  if (member || blocked) return readJson('lesson' + week, {reflection:'', completed:false});
+  return {
+    reflection: demo.getStoredValue('bfl-playbook-demo-reflection-' + week, ''),
+    completed: week === 1 || demo.getStoredValue('bfl-playbook-demo-completed-' + week) === 'yes'
+  };
+}
+
+export async function saveLesson(week, reflection, completed) {
+  if (blocked) return false;
+  if (member) return writeJson('lesson' + week, {reflection, completed});
+  return demo.setStoredValue('bfl-playbook-demo-reflection-' + week, reflection)
+    && (!completed || demo.setStoredValue('bfl-playbook-demo-completed-' + week, 'yes'));
+}

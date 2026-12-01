@@ -1,9 +1,9 @@
 /**
  * BFL page module: plans-membership
- * Frontend prototype only — not an authenticated backend.
+ * Member and guest interactions.
  */
 import { initializeNavigation } from '../navigation.js';
-import { readJson, writeJson } from '../storage.js';
+import { readJson, writeJson, member } from '../member-store.js';
 
 initializeNavigation('plans-membership');
 
@@ -12,10 +12,11 @@ initializeNavigation('plans-membership');
   const KEY = 'bfl-membership-demo-v1';
   const plans = ['Training', 'Mentoring', 'Combined'];
   const amounts = { monthly: { Training: 25, Mentoring: 25, Combined: 50 }, annual: { Training: 250, Mentoring: 250, Combined: 500 } };
-  let state = { period: 'monthly', plan: 'Combined' };
+  let state = { period: 'monthly', plan: member ? null : 'Combined' };
   try {
     const stored = readJson(KEY, {});
     if (stored.period === 'annual' || stored.period === 'monthly') state.period = stored.period;
+    if (stored.confirmation) state.confirmation = stored.confirmation;
     if (plans.includes(stored.plan)) state.plan = stored.plan;
     if (['6–8', '9–11', '12–14', '15–17'].includes(stored.pathway)) state.pathway = stored.pathway;
   } catch (_) { /* browser storage may be unavailable */ }
@@ -56,10 +57,10 @@ initializeNavigation('plans-membership');
     });
   };
 
-  document.querySelectorAll('[data-period]').forEach(button => button.addEventListener('click', () => {
+  document.querySelectorAll('[data-period]').forEach(button => button.addEventListener('click', async () => {
     state.period = button.dataset.period;
     paint();
-    persist();
+    await persist();
   }));
   document.querySelectorAll('[data-explore]').forEach(button => button.addEventListener('click', () => {
     checkoutTrigger = button;
@@ -75,13 +76,13 @@ initializeNavigation('plans-membership');
   modalElement.addEventListener('shown.bs.modal', () => {
     modalElement.querySelector('.modal-content').scrollTop = 0;
   });
-  document.getElementById('bflCheckoutForm').addEventListener('submit', event => {
+  document.getElementById('bflCheckoutForm').addEventListener('submit', async event => {
     event.preventDefault();
     if (!event.currentTarget.reportValidity() || !document.getElementById('bflCheckoutAcknowledged').checked) return;
     const confirmation = 'DEMO-' + crypto.randomUUID().replaceAll('-', '').slice(0, 8).toUpperCase();
     const nextState = {...state, plan: pendingPlan, pathway: document.getElementById('bflCheckoutPathway').value, confirmation};
-    if (!writeJson(KEY, nextState)) {
-      document.getElementById('bflCheckoutError').textContent = 'Your demo membership could not be saved in this browser. Please try again.';
+    if (!await writeJson(KEY, nextState)) {
+      document.getElementById('bflCheckoutError').textContent = 'Your demo membership could not be saved. Please try again.';
       document.getElementById('bflCheckoutError').hidden = false;
       return;
     }
