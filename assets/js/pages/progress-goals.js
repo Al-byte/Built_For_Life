@@ -8,10 +8,12 @@ import { byId as el, escapeHtml, cloneData as clone, clampNumber as number, show
 import { readJson, writeJson, member } from '../member-store.js';
 
 initializeNavigation('progress-goals');
+if (member) {
+  el('bflProgressStorageNotice').textContent = 'Signed in. Your saved progress is available across devices.';
+}
 
 (() => {
   'use strict';
-  // Browser-only prototype. Data is not uploaded or shared between accounts.
   const KEY = 'bfl-progress-goals-prototype-v1';
 
 
