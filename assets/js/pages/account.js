@@ -13,13 +13,51 @@ const memberActions = document.getElementById('bflMemberActions');
 
 async function initializeMemberAccount() {
   const { supabase } = await import('../supabase-client.js');
+  const recovery = document.getElementById('bflRecovery');
+  recovery.open = location.hash === '#bflRecovery';
   supabase.auth.onAuthStateChange((_event, session) => {
+    recovery.hidden = Boolean(session);
     signInForm.hidden = Boolean(session);
     memberActions.hidden = !session;
     authStatus.textContent = session
       ? `Signed in as ${session.user.email}.`
       : 'Sign in with your member email and password.';
     if (session) signInForm.reset();
+  });
+
+  const recoveryForm = document.getElementById('bflRecoveryForm');
+  const passwordForm = document.getElementById('bflSetPassword');
+  function handlePasswordForm(form, action) {
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const button = form.querySelector('button');
+      const status = form.querySelector('[role="status"]');
+      if (button.disabled) return;
+      button.disabled = true;
+      status.textContent = 'Working…';
+      try {
+        status.textContent = await action();
+        form.reset();
+      } catch (error) {
+        status.textContent = error.message || 'Unable to complete this request. Please try again.';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+  handlePasswordForm(recoveryForm, async () => {
+    const email = document.getElementById('bflRecoveryEmail').value.trim();
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: location.origin + location.pathname
+    });
+    if (error) throw error;
+    return 'If this email has a member account, check your inbox for a password link.';
+  });
+  handlePasswordForm(passwordForm, async () => {
+    const password = document.getElementById('bflNewPassword').value;
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) throw error;
+    return 'Password saved. You can now sign in with your Built For Life password.';
   });
 
   signInForm.addEventListener('submit', async event => {
