@@ -15,6 +15,20 @@ export let member = null;
 export let profile = null;
 export let roles = [];
 let blocked = false;
+const badges = document.querySelectorAll('.bfl-avatar, .bfl-account-identity-badge');
+const badgeKey = 'bfl-member-badge';
+
+function showBadge(initials) {
+  for (const badge of badges) {
+    badge.textContent = initials;
+    if (!initials) {
+      const icon = document.createElement('i');
+      icon.className = 'bi bi-person';
+      icon.setAttribute('aria-hidden', 'true');
+      badge.append(icon);
+    }
+  }
+}
 
 export function memberName() {
   const metadata = member?.user_metadata;
@@ -45,6 +59,14 @@ try {
   const { data, error } = await supabase.auth.getSession();
   if (error) throw error;
   member = data.session?.user || null;
+  try {
+    const cached = JSON.parse(sessionStorage.getItem(badgeKey));
+    if (member && cached?.id === member.id && typeof cached.initials === 'string' && cached.initials) {
+      showBadge(cached.initials);
+    } else {
+      sessionStorage.removeItem(badgeKey);
+    }
+  } catch { /* The live profile also works without browser storage. */ }
   supabase.auth.onAuthStateChange((_event, session) => {
     if ((session?.user.id || null) !== (member?.id || null)) {
       blocked = true;
@@ -68,9 +90,11 @@ try {
   warn('Member storage is unavailable. Reload before saving changes.');
 }
 export const memberInitials = nameInitials(memberName());
-for (const avatar of document.querySelectorAll('.bfl-avatar, .bfl-account-identity-badge')) {
-  if (memberInitials) avatar.textContent = memberInitials;
-  else if (!member && !blocked) avatar.textContent = 'JC';
+showBadge(memberInitials || (!member && !blocked ? 'JC' : ''));
+if (member && !blocked) {
+  try {
+    sessionStorage.setItem(badgeKey, JSON.stringify({ id: member.id, initials: memberInitials }));
+  } catch { /* Saving the display hint is optional. */ }
 }
 window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
 
