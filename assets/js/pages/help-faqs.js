@@ -40,6 +40,7 @@ initializeNavigation('help-faqs');
   const feedbackMessage = document.getElementById('bflFaqFeedbackMessage');
 
   const submit = feedbackForm.querySelector('button[type="submit"]');
+  const receipt = document.getElementById('bflFeedbackReceipt');
   let pending = null;
   if (member) {
     feedbackForm.querySelector('.text-secondary').textContent = 'Submit your feedback to Built For Life administrators. Please leave out sensitive information.';
@@ -58,6 +59,7 @@ initializeNavigation('help-faqs');
     const key = 'bfl-faq-feedback-demo-v1';
     if (submit.disabled) return;
     submit.disabled = true;
+    receipt.textContent = '';
     let saved = false;
     try {
       if (member) {
@@ -74,14 +76,15 @@ initializeNavigation('help-faqs');
     } catch { saved = false; }
     finally { submit.disabled = false; }
     if (saved) {
+      receipt.textContent = member ? 'Feedback submitted. Thank you.' : 'Feedback draft saved in this browser.';
+      receipt.classList.add('mt-3');
       bootstrap.Modal.getOrCreateInstance(feedbackModal).hide();
       feedbackForm.reset();
+      return;
     }
     showToast(document.getElementById('bflFaqToast'), {
       messageElement: document.getElementById('bflFaqToastText'),
-      message: saved
-        ? (member ? 'Feedback submitted.' : 'Feedback draft saved.')
-        : 'Unable to save feedback. Please try again.',
+      message: 'Unable to save feedback. Please try again.',
       delay: 4700
     });
   });
