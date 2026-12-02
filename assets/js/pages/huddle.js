@@ -4,13 +4,25 @@
  */
 import { initializeNavigation } from '../navigation.js';
 import { byId as el, escapeHtml, cloneData as copy, showToast } from '../common.js';
-import { readJson, writeJson, member } from '../member-store.js';
+import { readJson, writeJson, member, profile } from '../member-store.js';
 
 initializeNavigation('huddle');
 
 (() => {
   'use strict';
-  // All content is fictitious or browser-local demo content. There is no network backend.
+  const authorName = member ? profile?.display_name?.trim() || 'Member' : 'Guest';
+  const authorRole = member ? 'Member' : 'Guest';
+  const notice = document.querySelector('.bfl-huddle-alert span');
+  notice.textContent = member
+    ? `Signed in as ${authorName}. Practice conversations are saved privately to your account.`
+    : 'Guest mode. Practice conversations stay in this browser. ';
+  if (!member) {
+    const link = document.createElement('a');
+    link.href = 'account.html';
+    link.textContent = 'Sign in to your member account';
+    notice.append(link);
+    document.querySelector('.bfl-avatar').textContent = 'G';
+  }
   const STORAGE_KEY = 'bfl-huddle-prototype-v1';
   const defaultPosts = [
     {
@@ -33,6 +45,15 @@ let posts = copy(defaultPosts), activeFilter = 'all', openReplyId = null;
     const saved = readJson(STORAGE_KEY);
     if (Array.isArray(saved) && saved.every(p => p && typeof p.id === 'string' && typeof p.title === 'string' && Array.isArray(p.replies))) {
       posts = saved;
+      for (const post of posts) {
+        if (post.id.startsWith('demo-')) {
+          post.author = authorName;
+          post.role = authorRole;
+        }
+        for (const reply of post.replies) {
+          if (['You', 'Jordan Carter', 'Guest'].includes(reply.author)) reply.author = authorName;
+        }
+      }
     }
   } catch(_) { /* Storage may be disabled; in-memory mode still works. */ }
   function persist() { return writeJson(STORAGE_KEY, posts); }
@@ -45,14 +66,14 @@ let posts = copy(defaultPosts), activeFilter = 'all', openReplyId = null;
     });
     const subset = activeFilter==='all'?posts:posts.filter(p=>p.category===activeFilter);
     el('bflPostList').innerHTML = subset.length ? subset.map(post => {
-      const isCoach = post.author==='Coach Rodney';
+      const isCoach = defaultPosts.some(seed => seed.id === post.id);
       const safeId=escapeHtml(post.id);
       const replies=Array.isArray(post.replies)?post.replies:[];
       const replyTitle=replies.length===1?'1 Reply':`${replies.length} Replies`;
       const category=post.category==='announcements'?'announcements':post.category==='weekly-challenge'?'weekly-challenge':'general';
       return `<article class="bfl-huddle-post" id="bfl-post-${safeId}">
         <div class="bfl-huddle-post-header">
-          <div class="bfl-huddle-author"><span class="bfl-huddle-author-avatar ${isCoach?'':'member'}" aria-hidden="true">${isCoach?'BFL':'JC'}</span>
+          <div class="bfl-huddle-author"><span class="bfl-huddle-author-avatar ${isCoach?'':'member'}" aria-hidden="true">${isCoach ? 'BFL' : escapeHtml(authorName.split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase())}</span>
             <div><p class="bfl-huddle-author-name">${escapeHtml(post.author)}</p><p class="bfl-huddle-author-meta">${escapeHtml(post.role)}</p></div></div>
           <span class="bfl-huddle-tag ${category==='weekly-challenge'?'challenge':category==='general'?'general':''}">${categoryLabel(category)}</span>
         </div>
@@ -88,7 +109,7 @@ let posts = copy(defaultPosts), activeFilter = 'all', openReplyId = null;
     const post=posts.find(p=>p.id===form.dataset.id);if(!post)return;
     const response=form.elements.reply.value.trim();if(response.length<2)return;
     if(!Array.isArray(post.replies))post.replies=[];
-    post.replies.push({author: member ? 'You' : 'Jordan Carter',text:response.slice(0,700)}); if (!await persist()) return;render();
+    post.replies.push({author: authorName,text:response.slice(0,700)}); if (!await persist()) return;render();
     el('bfl-post-'+post.id)?.scrollIntoView({behavior:'smooth',block:'nearest'});toast('Demo reply added.');
   });
   el('bflPostForm').addEventListener('submit', async event => {
@@ -97,7 +118,7 @@ let posts = copy(defaultPosts), activeFilter = 'all', openReplyId = null;
     if(title.length<3||body.length<5)return;
     const category=el('bflPostCategory').value==='weekly-challenge'?'weekly-challenge':'general';
     if (posts.length >= 100) { toast('Your practice space holds up to 100 conversations.'); return; }
-    posts.unshift({id:'demo-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),author: member ? 'You' : 'Jordan Carter',role:'Demo participant · Just now',category,title:title.slice(0,120),body:body.slice(0,1200),likes:0,liked:false,replies:[]});
+    posts.unshift({id:'demo-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),author: authorName,role:authorRole,category,title:title.slice(0,120),body:body.slice(0,1200),likes:0,liked:false,replies:[]});
     if (!await persist()) return;setFilter('all');form.reset();bootstrap.Modal.getOrCreateInstance(el('bflNewPostModal')).hide();
     el('bflPostList').scrollIntoView({behavior:'smooth',block:'start'});toast('Demo conversation created.');
   });
@@ -122,7 +143,7 @@ let posts = copy(defaultPosts), activeFilter = 'all', openReplyId = null;
     }
     const post = posts.find(p => p.id === 'weekly');
     if (!post) return;
-    post.replies.push({author: member ? 'You' : 'Jordan Carter', text: text.slice(0, 700)});
+    post.replies.push({author: authorName, text: text.slice(0, 700)});
     if (!await writeJson(STORAGE_KEY, posts)) {
       post.replies.pop();
       el('bflReplyError').textContent = 'Your reply could not be saved. Please try again.';
