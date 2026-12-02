@@ -16,6 +16,18 @@ export let profile = null;
 export let roles = [];
 let blocked = false;
 
+export function memberName() {
+  const metadata = member?.user_metadata;
+  return [profile?.display_name, metadata?.full_name, metadata?.name]
+    .find(name => typeof name === 'string' && name.trim())?.trim() || '';
+}
+
+export function nameInitials(name) {
+  const words = name.trim().split(/\s+/u);
+  const ends = words.length > 1 ? [words[0], words.at(-1)] : words;
+  return ends.map(word => Array.from(word)[0]).join('').toUpperCase();
+}
+
 function warn(message) {
   let notice = document.getElementById('member-storage-alert');
   if (!notice) {
@@ -45,17 +57,20 @@ try {
       supabase.from('profiles').select('display_name').eq('id', member.id).maybeSingle(),
       supabase.from('user_roles').select('role').eq('user_id', member.id)
     ]);
+    profile = identity.data;
     for (const result of [records, identity, assignments]) if (result.error) throw result.error;
     for (const row of records.data) cache.set(row.section, row);
-    profile = identity.data;
     roles = assignments.data.map(row => row.role);
-    for (const avatar of document.querySelectorAll('.bfl-avatar, .bfl-account-identity-badge')) {
-      avatar.textContent = (profile?.display_name || 'Member').trim().split(/\s+/).slice(0,2).map(word => word[0]).join('').toUpperCase();
-    }
+
   }
 } catch {
   blocked = true;
   warn('Member storage is unavailable. Reload before saving changes.');
+}
+export const memberInitials = nameInitials(memberName());
+for (const avatar of document.querySelectorAll('.bfl-avatar, .bfl-account-identity-badge')) {
+  if (memberInitials) avatar.textContent = memberInitials;
+  else if (!member && !blocked) avatar.textContent = 'JC';
 }
 window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
 

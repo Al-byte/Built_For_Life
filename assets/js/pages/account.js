@@ -3,7 +3,7 @@
  * Member authentication and local demo controls.
  */
 import { initializeNavigation } from '../navigation.js';
-import { readJson, writeJson, member, roles, profile } from '../member-store.js';
+import { readJson, writeJson, member, roles, memberName } from '../member-store.js';
 
 initializeNavigation('account');
 
@@ -148,7 +148,7 @@ initializeMemberAccount().catch(() => {
     renderBflDemo();
 
 if (member) {
-  document.getElementById('accountDetailsTitle').textContent = profile?.display_name || 'Member';
+  document.getElementById('accountDetailsTitle').textContent = memberName() || 'Member';
   document.getElementById('bflSwitchRole').hidden = true;
   document.getElementById('prototypeControlsTitle').closest('section').hidden = true;
   roleValue.previousElementSibling.textContent = 'Assigned roles';

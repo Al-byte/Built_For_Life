@@ -4,13 +4,13 @@
  */
 import { initializeNavigation } from '../navigation.js';
 import { byId as el, escapeHtml, cloneData as copy, showToast } from '../common.js';
-import { readJson, writeJson, member, profile } from '../member-store.js';
+import { readJson, writeJson, member, memberName, memberInitials } from '../member-store.js';
 
 initializeNavigation('huddle');
 
 (() => {
   'use strict';
-  const authorName = member ? profile?.display_name?.trim() || 'Member' : 'Guest';
+  const authorName = member ? memberName() || 'Member' : 'Guest';
   const authorRole = member ? 'Member' : 'Guest';
   const notice = document.querySelector('.bfl-huddle-alert span');
   notice.textContent = member
@@ -73,7 +73,7 @@ let posts = copy(defaultPosts), activeFilter = 'all', openReplyId = null;
       const category=post.category==='announcements'?'announcements':post.category==='weekly-challenge'?'weekly-challenge':'general';
       return `<article class="bfl-huddle-post" id="bfl-post-${safeId}">
         <div class="bfl-huddle-post-header">
-          <div class="bfl-huddle-author"><span class="bfl-huddle-author-avatar ${isCoach?'':'member'}" aria-hidden="true">${isCoach ? 'BFL' : escapeHtml(authorName.split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase())}</span>
+          <div class="bfl-huddle-author"><span class="bfl-huddle-author-avatar ${isCoach?'':'member'}" aria-hidden="true">${isCoach ? 'BFL' : (member ? escapeHtml(memberInitials) || '<i class="bi bi-person"></i>' : 'G')}</span>
             <div><p class="bfl-huddle-author-name">${escapeHtml(post.author)}</p><p class="bfl-huddle-author-meta">${escapeHtml(post.role)}</p></div></div>
           <span class="bfl-huddle-tag ${category==='weekly-challenge'?'challenge':category==='general'?'general':''}">${categoryLabel(category)}</span>
         </div>
