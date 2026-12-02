@@ -281,7 +281,7 @@ a {
 
 .bfl-avatar {
   text-decoration: none;
-  display: inline-grid;
+  display: grid;
   place-items: center;
   height: 47px;
   width: 47px;
