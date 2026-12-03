@@ -6,12 +6,13 @@ import { studentPathway, showCurriculum } from '../student-pathway.js';
  */
 import { initializeNavigation } from '../navigation.js';
 import { showToast } from '../common.js';
-import { lesson, saveLesson, readJson, member } from '../member-store.js';
+import { lesson, saveLesson, enrollment, program, portalUrl } from '../member-store.js';
+import { addTrainingPilot } from '../training-pilot.js';
 
 initializeNavigation('weekly-playbook');
 
 // All interactions below are prototype-only. Authorization and locking must be enforced server-side in production.
-  (() => {
+  function initializeMentoringPlaybook() {
     'use strict';
     const lessons = {
       1: { week: 'Week 1 · Learn', title: 'Being gifted vs. being productive', description: 'Your gifts open the door. Your daily actions move you forward.', prompt: 'Identify one gift you have. How could you use it to complete one useful action this week?' },
@@ -124,6 +125,31 @@ initializeNavigation('weekly-playbook');
       lessonModalEl.querySelector('.modal-content').scrollTop = 0;
     });
     refreshStatus();
-  })();
+  }
+
+const main = document.getElementById('mainContent');
+if (program === 'Training') {
+  const heading = main.querySelector('h1');
+  main.replaceChildren(heading);
+} else {
+  initializeMentoringPlaybook();
+}
+if (studentPathway && (program === 'Training' || program === 'Both')) {
+  const training = document.createElement('section');
+  training.className = 'bfl-panel p-4 my-3';
+  const title = document.createElement('h2');
+  title.textContent = 'Training · Ages ' + studentPathway;
+  training.append(title);
+  main.append(training);
+  if (studentPathway === '15–17') addTrainingPilot(training, enrollment);
+  else {
+    const note = document.createElement('p');
+    note.textContent = 'Weekly training assignments are not yet available for this age group.';
+    const link = document.createElement('a');
+    link.href = portalUrl('curriculum.html');
+    link.textContent = 'Open training curriculum';
+    training.append(note, link);
+  }
+}
 
 showCurriculum();

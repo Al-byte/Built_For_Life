@@ -151,9 +151,6 @@ try {
 export const program = enrollment?.program;
 export const accountLabel = member ? (isStudent ? 'Student account' : 'Parent account') : '';
 document.documentElement.dataset.program = program || (member ? 'Pending' : 'Demo');
-if (program === 'Training' && document.body.matches('.bfl-page--playbook, .bfl-page--huddle')) {
-  location.replace(portalUrl(new URL('../../pages/curriculum.html', import.meta.url)));
-}
 export const memberInitials = nameInitials(memberName());
 showBadge(memberInitials || (!member && !blocked ? 'JC' : ''));
 if (member && !blocked) {

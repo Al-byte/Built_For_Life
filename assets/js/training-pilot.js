@@ -1,7 +1,13 @@
 import { supabase } from './supabase-client.js';
 import { isStudent } from './member-store.js';
 
-export function addTrainingPilot(container, child, template, renderRing) {
+export function renderRing(donut, percent) {
+  donut.setAttribute('aria-valuenow', percent);
+  donut.style.background = `conic-gradient(#e9c852 ${percent}%, #ddd 0)`;
+  donut.querySelector('strong').textContent = percent + '%';
+}
+
+export function addTrainingPilot(container, child) {
   const panel = document.createElement('section');
   panel.setAttribute('aria-label', 'Weekly training assignments');
   container.append(panel);
@@ -28,20 +34,24 @@ export function addTrainingPilot(container, child, template, renderRing) {
   function render(weeks, message) {
     const complete = week => week.available && week.logged_sessions >= week.required_sessions;
     const total = weeks.filter(complete).length;
-    const progress = template.querySelector('.bfl-pathway-progress').cloneNode(true);
-    progress.removeAttribute('data-mentoring-only');
+    const progress = document.createElement('div');
+    progress.className = 'bfl-pathway-progress';
+    progress.innerHTML = '<div class="bfl-progress-donut" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div class="bfl-progress-donut-inner"><strong></strong></div></div><div class="bfl-progress-copy"><strong>A little better, every week.</strong><p></p></div>';
     const ring = progress.querySelector('.bfl-progress-donut');
     ring.setAttribute('aria-label', 'Weekly training completion');
     renderRing(ring, total * 25);
     progress.querySelector('.bfl-progress-copy p').textContent = total + ' of 4 training weeks complete';
-    const timeline = template.querySelector('.bfl-week-timeline').cloneNode(true);
-    timeline.removeAttribute('data-mentoring-only');
+    const timeline = document.createElement('div');
+    timeline.className = 'bfl-week-timeline';
     timeline.setAttribute('aria-label', 'Training week status');
     panel.replaceChildren(progress, timeline);
     const current = weeks.find(week => week.available && !complete(week));
     for (const [i, week] of weeks.entries()) {
       const done = complete(week);
-      const step = timeline.children[i];
+      const step = document.createElement('div');
+      step.className = 'bfl-timeline-step';
+      step.innerHTML = '<span class="bfl-week-dot"></span><span class="bfl-timeline-label"></span>';
+      timeline.append(step);
       const dot = step.querySelector('.bfl-week-dot');
       step.classList.toggle('current', week === current);
       dot.classList.toggle('current', week === current);

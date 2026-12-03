@@ -42,16 +42,6 @@ export function initializeNavigation(page) {
         link.href = portalUrl(link.href);
       }
     }
-    if (!isStudent && sidebar && enrollment.program === 'Training') {
-      const mentoringStudent = students.find(child => child.pathway && ['Mentoring', 'Both'].includes(child.program));
-      if (mentoringStudent) {
-        for (const item of sidebar.querySelectorAll('li[data-mentoring-only]')) {
-          const link = item.querySelector('a');
-          link.href = portalUrl(link.href, mentoringStudent.id);
-          item.removeAttribute('data-mentoring-only');
-        }
-      }
-    }
   }
   if (accountLabel) {
     const bar = document.createElement('div');

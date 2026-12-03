@@ -4,7 +4,7 @@ import { member, program, lesson, saveLesson, readJson, writeJson, portalUrl, en
 import { defaultProgressState, emptyProgressState } from '../progress-defaults.js';
 import { escapeHtml } from '../common.js';
 import { initializeNavigation } from '../navigation.js';
-import { addTrainingPilot } from '../training-pilot.js';
+import { addTrainingPilot, renderRing } from '../training-pilot.js';
 
 initializeNavigation('dashboard');
 
@@ -75,11 +75,6 @@ const completeLesson = document.getElementById('bflDashboardCompleteLesson');
 const lessonStatus = document.getElementById('bflDashboardLessonStatus');
 const activeCard = document.querySelector('.bfl-pathway-card');
 const cardTemplate = activeCard.cloneNode(true);
-function renderRing(donut, percent) {
-  donut.setAttribute('aria-valuenow', percent);
-  donut.style.background = `conic-gradient(#e9c852 ${percent}%, #ddd 0)`;
-  donut.querySelector('strong').textContent = percent + '%';
-}
 function renderCompletion(card, weeks) {
   const total = weeks.filter(Boolean).length;
   renderRing(card.querySelector('.bfl-progress-donut'), total * 25);
@@ -175,7 +170,7 @@ function addTrainingProgress(card, child, selected) {
   if (pilot) {
     const container = document.createElement('div');
     card.querySelector('.bfl-pathway-areas').before(container);
-    addTrainingPilot(container, child, cardTemplate, renderRing);
+    addTrainingPilot(container, child);
     const physical = [...card.querySelectorAll('.bfl-pathway-area')].find(area => area.textContent.trim() === 'Physical development');
     const goalsLink = document.createElement('a');
     goalsLink.href = portalUrl('pages/progress-goals.html', child.id);
