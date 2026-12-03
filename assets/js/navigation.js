@@ -41,6 +41,17 @@ export function initializeNavigation(page) {
         link.href = portalUrl(link.href);
       }
     }
+    if (page === 'account' && enrollment.program === 'Training') {
+      const mentoringStudent = students.find(child => child.pathway && ['Mentoring', 'Both'].includes(child.program));
+      if (mentoringStudent) {
+        for (const item of sidebar.querySelectorAll('li[data-mentoring-only]')) {
+          const link = item.querySelector('a');
+          link.href = portalUrl(link.href, mentoringStudent.id);
+          link.querySelector('span').append(' · ' + mentoringStudent.student_name);
+          item.removeAttribute('data-mentoring-only');
+        }
+      }
+    }
     const bar = document.createElement('div');
     bar.className = 'bfl-student-switcher';
     const label = document.createElement('label');
