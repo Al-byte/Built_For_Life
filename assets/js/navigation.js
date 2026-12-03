@@ -5,6 +5,7 @@
  * sidebar entry is selected here.
  */
 import { enrollment, students, portalUrl, isStudent, accountLabel } from './member-store.js';
+import { connectNextSteps } from './next-steps.js';
 
 const PAGE_LABELS = Object.freeze({
   dashboard: 'My dashboard',
@@ -123,4 +124,5 @@ function initializeNotifications(page) {
     link.textContent = 'Open training curriculum';
   }
   document.body.appendChild(modal);
+  connectNextSteps(modal, page);
 }

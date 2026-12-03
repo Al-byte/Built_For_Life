@@ -9,6 +9,10 @@ import { addTrainingPilot } from '../training-pilot.js';
 initializeNavigation('dashboard');
 
 document.querySelector('[data-action="open-current"]').addEventListener('click', () => {
+  if (member) {
+    document.getElementById('student-next-steps')?.scrollIntoView();
+    return;
+  }
   window.location.href = portalUrl(program === 'Training' ? 'pages/curriculum.html' : 'pages/weekly-playbook.html');
 });
 
@@ -148,6 +152,7 @@ if (program === 'Mentoring') {
   for (const area of document.querySelectorAll('.bfl-pathway-area')) area.hidden = area.textContent.trim() === 'Physical development';
 }
 showCurriculum();
+if (member) document.querySelector('[data-action="open-current"]')?.replaceChildren('View your next step');
 
 function renderTrainingGoals(summary, goals) {
   const physical = goals.filter(goal => goal.category === 'Physical development');

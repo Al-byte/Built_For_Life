@@ -74,6 +74,12 @@ export function addTrainingPilot(container, child, template, renderRing) {
         details.hidden = !details.hidden;
         toggle.setAttribute('aria-expanded', String(!details.hidden));
       };
+      function openLinkedWeek() {
+        if (location.hash !== '#' + details.id) return;
+        details.hidden = false;
+        toggle.setAttribute('aria-expanded', 'true');
+        details.scrollIntoView();
+      }
       const instruction = document.createElement('p');
       instruction.className = 'mt-2';
       instruction.textContent = week.activity;
@@ -82,6 +88,7 @@ export function addTrainingPilot(container, child, template, renderRing) {
       details.append(instruction, count);
       if (isStudent && !done) addLogForm(details, week);
       panel.append(details);
+      openLinkedWeek();
     }
     if (message) {
       const receipt = document.createElement('p');
@@ -90,6 +97,13 @@ export function addTrainingPilot(container, child, template, renderRing) {
       panel.append(receipt);
     }
   }
+
+  window.addEventListener('hashchange', () => {
+    const details = document.getElementById(location.hash.slice(1));
+    if (!details || !panel.contains(details)) return;
+    if (details.hidden) panel.querySelector('[aria-controls="' + CSS.escape(details.id) + '"]')?.click();
+    details.scrollIntoView();
+  });
 
   function addLogForm(details, week) {
     const form = document.createElement('form');
@@ -114,6 +128,7 @@ export function addTrainingPilot(container, child, template, renderRing) {
         });
         if (error && error.code !== '23505') throw error;
         await load(error ? 'This session was already recorded.' : 'Training session saved.');
+        document.dispatchEvent(new Event('bfl-progress-saved'));
       } catch {
         status.textContent = 'Unable to confirm this session. Please try again.';
         button.disabled = false;

@@ -236,9 +236,11 @@ export async function saveLesson(week, reflection, completed) {
     if (!enrollment?.pathway || enrollment.program === 'Training') return false;
     const key = 'lesson' + week;
     const saved = readJson(key, {});
-    return writeJson(key, {...saved, byPathway: {
+    const success = await writeJson(key, {...saved, byPathway: {
       ...saved.byPathway, [enrollment.pathway]: {reflection, completed}
     }});
+    if (success) document.dispatchEvent(new Event('bfl-progress-saved'));
+    return success;
   }
   return demo.setStoredValue('bfl-playbook-demo-reflection-' + week, reflection)
     && (!completed || demo.setStoredValue('bfl-playbook-demo-completed-' + week, 'yes'));
