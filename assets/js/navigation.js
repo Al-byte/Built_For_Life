@@ -47,7 +47,6 @@ export function initializeNavigation(page) {
         for (const item of sidebar.querySelectorAll('li[data-mentoring-only]')) {
           const link = item.querySelector('a');
           link.href = portalUrl(link.href, mentoringStudent.id);
-          link.querySelector('span').append(' · ' + mentoringStudent.student_name);
           item.removeAttribute('data-mentoring-only');
         }
       }
