@@ -17,6 +17,8 @@ async function initializeMemberAccount() {
   const enrollmentForm = document.getElementById('enrollment');
   const studentName = document.getElementById('studentName');
   const family = document.getElementById('familyStudents');
+  const createdDialog = document.getElementById('studentLoginCreated');
+  let dismissTimer;
   family.hidden = isStudent || !students.length || enrollmentError;
   for (const child of isStudent ? [] : students) {
     const item = document.createElement('li');
@@ -81,10 +83,18 @@ async function initializeMemberAccount() {
           throw new Error(response?.message || 'Unable to save the student login.');
         }
         username.value = username.value.trim().toLowerCase();
+        const created = !username.readOnly;
         username.readOnly = true;
         form.elements.password.value = '';
         loginSummary.textContent = 'Manage student login';
-        status.textContent = 'Login saved. Your student can now sign in with this username and password.';
+        status.textContent = created ? '' : 'Student password updated.';
+        if (created) {
+          button.disabled = false;
+          button.focus();
+          createdDialog.showModal();
+          clearTimeout(dismissTimer);
+          dismissTimer = setTimeout(() => createdDialog.close(), 3000);
+        }
       } catch (error) { status.textContent = error.message || 'Unable to save. Please try again.'; }
       finally { button.disabled = false; }
     });
