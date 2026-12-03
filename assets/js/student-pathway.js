@@ -27,8 +27,21 @@ export function includesGoal(category) {
   return true;
 }
 
-export function limitGoalCategories(select) {
+const pillarExamples = {
+  'Physical development': 'Walk briskly for 10 minutes',
+  'Character': 'Listen without interrupting during a conversation',
+  'Academic success': 'Read for 15 minutes',
+  'Leadership': 'Invite a teammate to share an idea'
+};
+
+export function configureGoalForm(select, nameInput) {
   for (const option of [...select.options]) {
     if (!includesGoal(option.value)) option.remove();
   }
+  function showExample() {
+    nameInput.placeholder = 'Example: ' + pillarExamples[select.value];
+  }
+  showExample();
+  select.addEventListener('change', showExample);
+  select.closest('.modal').addEventListener('show.bs.modal', showExample);
 }

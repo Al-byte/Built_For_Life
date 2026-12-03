@@ -1,5 +1,5 @@
 import { bflCurriculumStages, bflMonthOneLessons } from '../curriculum-content.js';
-import { studentPathway, showCurriculum, includesGoal, limitGoalCategories } from '../student-pathway.js';
+import { studentPathway, showCurriculum, includesGoal, configureGoalForm } from '../student-pathway.js';
 import { member, program, lesson, saveLesson, readJson, writeJson, portalUrl, enrollment, students, isStudent, familyPathwayProgress } from '../member-store.js';
 import { defaultProgressState, emptyProgressState } from '../progress-defaults.js';
 import { escapeHtml } from '../common.js';
@@ -45,7 +45,7 @@ list.addEventListener('change', async event => {
   if (!await writeJson(key, state)) goal.done = before;
   renderGoals();
 });
-limitGoalCategories(document.getElementById('bflNewGoalCategory'));
+configureGoalForm(document.getElementById('bflNewGoalCategory'), document.getElementById('bflNewGoalName'));
 const newGoalForm = document.getElementById('bflAddGoalForm');
 newGoalForm.addEventListener('submit', async event => {
   event.preventDefault();

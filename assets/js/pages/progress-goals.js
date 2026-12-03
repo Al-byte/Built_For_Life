@@ -1,4 +1,4 @@
-import { includesGoal, limitGoalCategories } from '../student-pathway.js';
+import { includesGoal, configureGoalForm } from '../student-pathway.js';
 /**
  * BFL page module: progress-goals
  * Member and guest interactions.
@@ -30,7 +30,7 @@ const persist = () => writeJson(KEY, state);
 
 
 const toast = message => showToast(el('bflToast'), { messageElement: el('bflToastBody'), message, delay: 2700 });
-  limitGoalCategories(el('bflGoalCategory'));
+  configureGoalForm(el('bflGoalCategory'), el('bflGoalName'));
   function renderGoals(){
     el('bflGoalCards').innerHTML=state.goals.filter(g => includesGoal(g.category)).map(g=>{
       const done=number(g.done,0,999), target=Math.max(1,number(g.target,1,999));

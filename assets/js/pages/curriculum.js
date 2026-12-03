@@ -1,4 +1,4 @@
-import { studentPathway, showCurriculum, limitGoalCategories } from '../student-pathway.js';
+import { studentPathway, showCurriculum, configureGoalForm } from '../student-pathway.js';
 import { bflCurriculumStages, bflMonthOneLessons } from '../curriculum-content.js';
 /**
  * BFL page module: curriculum
@@ -126,7 +126,7 @@ initializeNavigation('curriculum');
     bflRenderCurriculum();
     if (member) document.querySelector('.bfl-curriculum-notice').hidden = true;
 
-limitGoalCategories(document.getElementById('bflRelatedGoalCategory'));
+configureGoalForm(document.getElementById('bflRelatedGoalCategory'), document.getElementById('bflRelatedGoalName'));
 const trainingPreview = document.getElementById('bflTrainingPreview');
 const relatedGoalModal = document.getElementById('bflRelatedGoalModal');
 let switchingToGoal = false;
@@ -141,6 +141,7 @@ trainingPreview.addEventListener('hidden.bs.modal', () => {
 document.getElementById('bflRelatedGoal').addEventListener('click', () => {
   switchingToGoal = true;
   document.getElementById('bflRelatedGoalForm').reset();
+  document.getElementById('bflRelatedGoalCategory').value = 'Physical development';
   document.getElementById('bflRelatedGoalStatus').hidden = true;
   trainingPreview.addEventListener('hidden.bs.modal', () => {
     bootstrap.Modal.getOrCreateInstance(relatedGoalModal).show();
