@@ -94,7 +94,8 @@ export function addTrainingPilot(container, child) {
       instruction.className = 'mt-2';
       instruction.textContent = week.activity;
       const count = document.createElement('p');
-      count.textContent = week.logged_sessions + ' of ' + week.required_sessions + ' sessions logged';
+      const unit = week.required_sessions === 1 ? 'session' : 'sessions';
+      count.textContent = `${week.logged_sessions} of ${week.required_sessions} ${unit} logged`;
       details.append(instruction, count);
       if (isStudent && !done) addLogForm(details, week);
       panel.append(details);
