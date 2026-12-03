@@ -97,8 +97,8 @@ async function initializeMemberAccount() {
         renderLoginForm();
         status.textContent = created ? '' : 'Student login updated.';
         if (created) {
-          button.disabled = false;
-          button.focus();
+          credentials.open = false;
+          loginSummary.focus();
           createdDialog.showModal();
           clearTimeout(dismissTimer);
           dismissTimer = setTimeout(() => createdDialog.close(), 3000);
