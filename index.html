@@ -39,9 +39,9 @@
 <ul class="bfl-nav-list">
 <li><a aria-current="page" class="bfl-nav-link active" data-page="My dashboard" href="index.html"><i aria-hidden="true" class="bi bi-house-door"></i><span>My dashboard</span></a></li>
 <li><a class="bfl-nav-link" data-page="Our curriculum" href="pages/curriculum.html"><i aria-hidden="true" class="bi bi-book"></i><span>Our curriculum</span></a></li>
-<li><a class="bfl-nav-link" data-page="Weekly playbook" href="pages/weekly-playbook.html"><i aria-hidden="true" class="bi bi-play-btn"></i><span>Weekly playbook</span></a></li>
+<li data-mentoring-only><a class="bfl-nav-link" data-page="Weekly playbook" href="pages/weekly-playbook.html"><i aria-hidden="true" class="bi bi-play-btn"></i><span>Weekly playbook</span></a></li>
 <li><a class="bfl-nav-link" data-page="Progress &amp; goals" href="pages/progress-goals.html"><i aria-hidden="true" class="bi bi-bar-chart"></i><span>Progress &amp; goals</span></a></li>
-<li><a class="bfl-nav-link" data-page="The huddle" href="pages/huddle.html"><i aria-hidden="true" class="bi bi-people"></i><span>The huddle</span><span aria-label="New activity" class="bfl-unread"></span></a></li>
+<li data-mentoring-only><a class="bfl-nav-link" data-page="The huddle" href="pages/huddle.html"><i aria-hidden="true" class="bi bi-people"></i><span>The huddle</span><span aria-label="New activity" class="bfl-unread"></span></a></li>
 </ul>
 </div>
 <div class="bfl-sidebar-group">
@@ -86,7 +86,7 @@
 </div>
 </header>
 <!-- DEMO PAGE CONTENT: remove this <main> and insert your existing page content. -->
-<main class="bfl-content" id="mainContent">
+<main class="bfl-content" id="mainContent" hidden>
 <div class="d-flex justify-content-between align-items-center gap-3">
 <div class="bfl-eyebrow">Built for life / Member portal</div>
 <div class="bfl-date d-none d-lg-block"><i aria-hidden="true" class="bi bi-calendar3"></i>Wednesday, October 28</div>
@@ -95,9 +95,9 @@
 <p class="bfl-welcome">Welcome back. Here’s what’s ahead for Jordan this week.</p>
 <section class="hero"><div class="hero-content"><span class="eyebrow">More than an athlete. Built for life.</span><h2>THE WORK YOU PUT IN.<br><em>THE PERSON YOU BECOME.</em></h2><p>Build your strength. Develop your character.<br>Take one purposeful step forward, every week.</p><button type="button" class="btn gold" data-action="open-current">Open this week’s playbook<svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"></path></svg></button></div><div class="hero-art" aria-hidden="true"><svg viewBox="0 0 460 280" preserveAspectRatio="xMidYMid slice"><defs><pattern id="field-lines" width="47" height="47" patternUnits="userSpaceOnUse" patternTransform="rotate(-27)"><path d="M0 0v47" stroke="#4a563c" stroke-width=".6"></path></pattern></defs><rect width="460" height="280" fill="url(#field-lines)"></rect><g fill="none" stroke="#9b9865" stroke-width="1" transform="rotate(-27 230 140)"><rect x="72" y="-100" width="320" height="490" rx="150"></rect><rect x="98" y="-76" width="268" height="442" rx="130"></rect><rect x="124" y="-52" width="216" height="394" rx="105"></rect><rect x="150" y="-28" width="164" height="346" rx="80"></rect></g><path d="m155 250 139-139-42 1 70-63" fill="none" stroke="#e9c852" stroke-width="3"></path><path d="m309 48 15-2-2 15" fill="none" stroke="#e9c852" stroke-width="3"></path><circle cx="155" cy="250" r="5" fill="#e9c852"></circle></svg></div><span class="hero-mark">PROGRESS IS A DAILY PRACTICE</span></section>
 <section aria-label="Program summary" class="row g-3 mt-3">
-<div class="col-sm-6 col-xl-3"><div class="bfl-stat-card"><div class="bfl-stat-icon highlight"><i class="bi bi-book"></i></div><div><div class="bfl-stat-label">Lessons completed</div><div class="bfl-stat-value">1 <small>/ 4</small></div><div class="bfl-stat-note">This month’s playbook</div></div></div></div>
+<div data-mentoring-only class="col-sm-6 col-xl-3"><div class="bfl-stat-card"><div class="bfl-stat-icon highlight"><i class="bi bi-book"></i></div><div><div class="bfl-stat-label">Lessons completed</div><div class="bfl-stat-value">1 <small>/ 4</small></div><div class="bfl-stat-note">This month’s playbook</div></div></div></div>
 <div class="col-sm-6 col-xl-3"><div class="bfl-stat-card"><div class="bfl-stat-icon"><i class="bi bi-bullseye"></i></div><div><div class="bfl-stat-label">Weekly goals</div><div class="bfl-stat-value">1 <small>/ 3</small></div><div class="bfl-stat-note">Small actions. Real growth.</div></div></div></div>
-<div class="col-sm-6 col-xl-3"><div class="bfl-stat-card"><div class="bfl-stat-icon"><i class="bi bi-fire"></i></div><div><div class="bfl-stat-label">Check-ins</div><div class="bfl-stat-value">0 <small>logged</small></div><div class="bfl-stat-note">Keep showing up</div></div></div></div>
+<div data-mentoring-only class="col-sm-6 col-xl-3"><div class="bfl-stat-card"><div class="bfl-stat-icon"><i class="bi bi-fire"></i></div><div><div class="bfl-stat-label">Check-ins</div><div class="bfl-stat-value">0 <small>logged</small></div><div class="bfl-stat-note">Keep showing up</div></div></div></div>
 <div class="col-sm-6 col-xl-3"><div class="bfl-stat-card"><div class="bfl-stat-icon"><i class="bi bi-trophy"></i></div><div><div class="bfl-stat-label">Your pathway</div><div class="bfl-stat-value">15–17</div><div class="bfl-stat-note">Identity, habits &amp; purpose</div></div></div></div>
 </section>
 <!-- EXTRA DASHBOARD CONTENT: directly beneath the four summary cards. -->
@@ -170,7 +170,7 @@
 <div class="bfl-card-eyebrow">Your development pathway</div>
 <h2 class="bfl-pathway-title" id="pathwayHeading">The Preparation Years</h2>
 <div class="bfl-pathway-subtitle">Ages 15–17 · Live &amp; lead</div>
-<div class="bfl-pathway-progress">
+<div data-mentoring-only class="bfl-pathway-progress">
 <div aria-label="Development pathway completion" aria-valuemax="100" aria-valuemin="0" aria-valuenow="25" class="bfl-progress-donut" role="progressbar">
 <div class="bfl-progress-donut-inner"><strong>25%</strong></div>
 </div>
@@ -179,7 +179,7 @@
 <p>1 of 4 lessons complete<br/>This month: identity &amp; self-awareness</p>
 </div>
 </div>
-<div aria-label="Monthly pathway stages" class="bfl-week-timeline">
+<div data-mentoring-only aria-label="Monthly pathway stages" class="bfl-week-timeline">
 <div class="bfl-timeline-step"><span class="bfl-week-dot done"><i aria-hidden="true" class="bi bi-check-lg"></i></span><span class="bfl-timeline-label">W1 · Learn</span></div>
 <div class="bfl-timeline-step current"><span class="bfl-week-dot current">2</span><span class="bfl-timeline-label">W2 · Do</span></div>
 <div class="bfl-timeline-step"><span class="bfl-week-dot"><i aria-hidden="true" class="bi bi-lock"></i></span><span class="bfl-timeline-label">W3 · Account</span></div>
@@ -193,7 +193,7 @@
 </div>
 </section>
 <!-- Upcoming events -->
-<section aria-labelledby="horizonHeading" class="bfl-panel bfl-horizon-card">
+<section data-mentoring-only aria-labelledby="horizonHeading" class="bfl-panel bfl-horizon-card">
 <div class="bfl-horizon-head"><h2 id="horizonHeading">On the horizon</h2><i aria-hidden="true" class="bi bi-calendar3"></i></div>
 <div class="bfl-event-list">
 <div class="bfl-event">
@@ -207,7 +207,7 @@
 </div>
 </section>
 <!-- A note from your coach -->
-<section aria-labelledby="coachNoteHeading" class="bfl-coach-card">
+<section data-mentoring-only aria-labelledby="coachNoteHeading" class="bfl-coach-card">
 <h2 class="bfl-coach-eyebrow" id="coachNoteHeading">A note from your coach</h2>
 <blockquote class="bfl-coach-quote">“Your gifts may open the door, but your production determines how far you go.”</blockquote>
 <div class="bfl-coach-byline">

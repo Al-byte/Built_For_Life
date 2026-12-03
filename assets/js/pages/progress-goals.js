@@ -1,3 +1,4 @@
+import { includesGoal, limitGoalCategories } from '../student-pathway.js';
 /**
  * BFL page module: progress-goals
  * Member and guest interactions.
@@ -29,8 +30,9 @@ const persist = () => writeJson(KEY, state);
 
 
 const toast = message => showToast(el('bflToast'), { messageElement: el('bflToastBody'), message, delay: 2700 });
+  limitGoalCategories(el('bflGoalCategory'));
   function renderGoals(){
-    el('bflGoalCards').innerHTML=state.goals.map(g=>{
+    el('bflGoalCards').innerHTML=state.goals.filter(g => includesGoal(g.category)).map(g=>{
       const done=number(g.done,0,999), target=Math.max(1,number(g.target,1,999));
       const percent=Math.min(100,Math.round(done/target*100));
       const finished=done>=target;
@@ -69,7 +71,7 @@ const toast = message => showToast(el('bflToast'), { messageElement: el('bflToas
     el('bflGoalTarget').max = goal ? Math.max(20, goal.target) : 20;
     el('bflGoalName').value=goal?.name||'';
     el('bflGoalDescription').value=goal?.description||'A small action, practiced consistently.';
-    el('bflGoalCategory').value=goal?.category||'Character';
+    el('bflGoalCategory').value=goal?.category || el('bflGoalCategory').options[0].value;
     el('bflGoalDone').value=goal?.done??0;
     el('bflGoalTarget').value=goal?.target??5;
     const unit = goal?.unit || 'days';

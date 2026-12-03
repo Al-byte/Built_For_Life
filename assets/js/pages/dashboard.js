@@ -1,4 +1,6 @@
-import { member, lesson, saveLesson, readJson, writeJson } from '../member-store.js';
+import { bflCurriculumStages, bflMonthOneLessons } from '../curriculum-content.js';
+import { studentPathway, showCurriculum, includesGoal, limitGoalCategories } from '../student-pathway.js';
+import { member, program, lesson, saveLesson, readJson, writeJson } from '../member-store.js';
 import { defaultProgressState, emptyProgressState } from '../progress-defaults.js';
 import { escapeHtml } from '../common.js';
 import { initializeNavigation } from '../navigation.js';
@@ -6,23 +8,23 @@ import { initializeNavigation } from '../navigation.js';
 initializeNavigation('dashboard');
 
 document.querySelector('[data-action="open-current"]').addEventListener('click', () => {
-  window.location.href = 'pages/weekly-playbook.html';
+  window.location.href = program === 'Training' ? 'pages/curriculum.html' : 'pages/weekly-playbook.html';
 });
 
 const key = 'bfl-progress-goals-prototype-v1';
 const state = readJson(key, structuredClone(member ? emptyProgressState : defaultProgressState));
 const list = document.getElementById('bflGoalsList');
 const stats = document.querySelectorAll('.bfl-stat-value');
-const pathway = readJson('bfl-account-demo-v1', {}).pathway || '6–8';
-const titles = {'6–8':'The Foundation Years','9–11':'The Building Years','12–14':'The Identity Years','15–17':'The Preparation Years'};
+const pathway = studentPathway || readJson('bfl-account-demo-v1', {}).pathway || '6–8';
 document.querySelector('.bfl-pathway-subtitle').textContent = 'Ages ' + pathway;
-document.getElementById('pathwayHeading').textContent = titles[pathway];
+document.getElementById('pathwayHeading').textContent = bflCurriculumStages[pathway]?.title;
 stats[3].textContent = pathway;
 stats[2].textContent = state.checkin.savedAt ? '1 logged' : '0 logged';
 if (member) document.querySelector('.bfl-welcome').textContent = 'Welcome back. Here’s your progress this week.';
 
 function renderGoals() {
   list.innerHTML = state.goals.map((goal, index) => {
+    if (!includesGoal(goal.category)) return '';
     const done = Number(goal.done), target = Number(goal.target);
     return `<div class="bfl-goal-row"><input class="bfl-goal-check" id="dashboard-goal-${index}" data-index="${index}" type="checkbox" ${done >= target ? 'checked' : ''}>
       <div class="bfl-goal-info"><div class="bfl-goal-heading"><label class="bfl-goal-name" for="dashboard-goal-${index}">${escapeHtml(goal.name)}</label>
@@ -30,7 +32,8 @@ function renderGoals() {
       <div class="bfl-goal-track" role="progressbar" aria-label="${escapeHtml(goal.name)}" aria-valuenow="${done}" aria-valuemin="0" aria-valuemax="${target}">
       <div class="bfl-goal-fill" style="width:${Math.min(100,100*done/target)}%"></div></div></div></div>`;
   }).join('') || 'Your goals will appear here.';
-  stats[1].textContent = state.goals.filter(goal => goal.done >= goal.target).length + ' / ' + state.goals.length;
+  const visibleGoals = state.goals.filter(goal => includesGoal(goal.category));
+  stats[1].textContent = visibleGoals.filter(goal => goal.done >= goal.target).length + ' / ' + visibleGoals.length;
 }
 list.addEventListener('change', async event => {
   const goal = state.goals[Number(event.target.dataset.index)];
@@ -40,6 +43,7 @@ list.addEventListener('change', async event => {
   if (!await writeJson(key, state)) goal.done = before;
   renderGoals();
 });
+limitGoalCategories(document.getElementById('bflNewGoalCategory'));
 const newGoalForm = document.getElementById('bflAddGoalForm');
 newGoalForm.addEventListener('submit', async event => {
   event.preventDefault();
@@ -96,3 +100,30 @@ lessonDialog.addEventListener('hide.bs.modal', async () => {
     await saveLesson(2, reflection.value, previous.completed);
   }
 });
+
+if (studentPathway) {
+  const stage = bflCurriculumStages[studentPathway];
+  const weeks = bflMonthOneLessons[studentPathway];
+  const current = weeks[1];
+  for (const node of document.querySelectorAll('.bfl-lesson-title, #bflDashboardLessonTitle')) node.textContent = current.title;
+  document.querySelector('.bfl-lesson-description').textContent = current.description;
+  document.querySelector('.bfl-dashboard-lesson-body > p').textContent = stage.description;
+  document.querySelector('.bfl-dashboard-lesson-body > h3 + p').textContent = current.description;
+  document.querySelector('.bfl-dashboard-lesson-pathway').textContent = stage.title + ' · Ages ' + studentPathway;
+  document.querySelector('.bfl-dashboard-lesson-next h4').textContent = stage.verb;
+  document.querySelector('.bfl-dashboard-lesson-next p').textContent = 'Where could you try this activity today?';
+  document.querySelector('.bfl-lesson-art').hidden = true;
+  for (const note of document.querySelectorAll('.bfl-event-note')) {
+    if (note.textContent.startsWith('Next playbook unlock')) note.previousElementSibling.textContent = 'Week 3: ' + weeks[2].title;
+  }
+  stats[3].nextElementSibling.textContent = stage.verb;
+}
+if (program === 'Training') {
+  document.querySelector('[data-action="open-current"]').textContent = 'Open training curriculum';
+  document.querySelector('.bfl-lesson-card').closest('section').hidden = true;
+  for (const area of document.querySelectorAll('.bfl-pathway-area')) area.hidden = area.textContent.trim() !== 'Physical development';
+}
+if (program === 'Mentoring') {
+  for (const area of document.querySelectorAll('.bfl-pathway-area')) area.hidden = area.textContent.trim() === 'Physical development';
+}
+showCurriculum();

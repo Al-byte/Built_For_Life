@@ -3,7 +3,8 @@
  * Member authentication and local demo controls.
  */
 import { initializeNavigation } from '../navigation.js';
-import { readJson, writeJson, member, roles, memberName } from '../member-store.js';
+import { studentPathway, hasEnrollment, enrollmentError } from '../student-pathway.js';
+import { readJson, writeJson, member, roles, memberName, program } from '../member-store.js';
 
 initializeNavigation('account');
 
@@ -13,6 +14,46 @@ const memberActions = document.getElementById('bflMemberActions');
 
 async function initializeMemberAccount() {
   const { supabase } = await import('../supabase-client.js');
+  const enrollmentForm = document.getElementById('enrollment');
+  document.getElementById('enrollmentReceipt').hidden = !(studentPathway && location.hash === '#enrollment-complete');
+  enrollmentForm.hidden = !member || hasEnrollment || enrollmentError;
+  const birthday = document.getElementById('studentBirthday');
+  function anniversary(years) {
+    const date = new Date(birthday.value + 'T00:00:00Z');
+    const month = date.getUTCMonth();
+    date.setUTCFullYear(date.getUTCFullYear() + years);
+    if (date.getUTCMonth() !== month) date.setUTCDate(0);
+    return date.toISOString().slice(0, 10);
+  }
+  birthday.addEventListener('input', () => birthday.setCustomValidity(''));
+  enrollmentForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    const today = new Date().toISOString().slice(0, 10);
+    if (anniversary(6) > today || anniversary(18) <= today) {
+      birthday.setCustomValidity('Students must be 6 through 17 years old to enroll.');
+      birthday.reportValidity();
+      return;
+    }
+    const button = enrollmentForm.querySelector('button');
+    const status = enrollmentForm.querySelector('[role="status"]');
+    if (button.disabled) return;
+    button.disabled = true;
+    try {
+      const { error } = await supabase.from('student_enrollments').insert({ birth_date: birthday.value, program: document.getElementById('studentProgram').value });
+      if (error && error.code !== '23505') {
+        status.textContent = error.code === '42501' || error.code === '22008'
+          ? 'Enter a birthday for a student aged 6 through 17.'
+          : 'Enrollment could not be saved. Please try again.';
+        return;
+      }
+      location.hash = 'enrollment-complete';
+      location.reload();
+    } catch {
+      status.textContent = 'Enrollment could not be saved. Please try again.';
+    } finally {
+      button.disabled = false;
+    }
+  });
   const recovery = document.getElementById('bflRecovery');
   recovery.open = location.hash === '#bflRecovery';
   supabase.auth.onAuthStateChange((_event, session) => {
@@ -114,6 +155,7 @@ initializeMemberAccount().catch(() => {
     }
 
     const pathwayInput = document.getElementById('bflAgePathway');
+    pathwayInput.hidden = Boolean(member);
     const roleValue = document.getElementById('bflDemoRole');
     const identityNote = document.getElementById('bflDemoIdentityNote');
     const statusMessage = document.getElementById('bflDemoStatus');
@@ -148,6 +190,11 @@ initializeMemberAccount().catch(() => {
     renderBflDemo();
 
 if (member) {
+  const assigned = document.createElement('span');
+  assigned.textContent = studentPathway ? 'Ages ' + studentPathway + ' · ' + program : enrollmentError
+    ? 'Unable to load enrollment. Refresh to try again.' : hasEnrollment
+    ? 'Outside the program age range' : 'Complete student enrollment above';
+  pathwayInput.replaceWith(assigned);
   document.getElementById('accountDetailsTitle').textContent = memberName() || 'Member';
   document.getElementById('bflSwitchRole').hidden = true;
   document.getElementById('prototypeControlsTitle').closest('section').hidden = true;

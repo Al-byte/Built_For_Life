@@ -39,9 +39,9 @@
 <ul class="bfl-nav-list">
 <li><a class="bfl-nav-link" data-page="My dashboard" href="../index.html"><i aria-hidden="true" class="bi bi-house-door"></i><span>My dashboard</span></a></li>
 <li><a class="bfl-nav-link" data-page="Our curriculum" href="curriculum.html"><i aria-hidden="true" class="bi bi-book"></i><span>Our curriculum</span></a></li>
-<li><a class="bfl-nav-link" data-page="Weekly playbook" href="weekly-playbook.html"><i aria-hidden="true" class="bi bi-play-btn"></i><span>Weekly playbook</span></a></li>
+<li data-mentoring-only><a class="bfl-nav-link" data-page="Weekly playbook" href="weekly-playbook.html"><i aria-hidden="true" class="bi bi-play-btn"></i><span>Weekly playbook</span></a></li>
 <li><a class="bfl-nav-link" data-page="Progress &amp; goals" href="progress-goals.html"><i aria-hidden="true" class="bi bi-bar-chart"></i><span>Progress &amp; goals</span></a></li>
-<li><a class="bfl-nav-link" data-page="The huddle" href="huddle.html"><i aria-hidden="true" class="bi bi-people"></i><span>The huddle</span><span aria-label="New activity" class="bfl-unread"></span></a></li>
+<li data-mentoring-only><a class="bfl-nav-link" data-page="The huddle" href="huddle.html"><i aria-hidden="true" class="bi bi-people"></i><span>The huddle</span><span aria-label="New activity" class="bfl-unread"></span></a></li>
 </ul>
 </div>
 <div class="bfl-sidebar-group">
@@ -112,6 +112,19 @@
 </form>
 </details>
 <div id="bflMemberActions" hidden>
+<p id="enrollmentReceipt" role="status" hidden>Student enrollment saved. <a href="curriculum.html">Open your curriculum</a></p>
+<form id="enrollment" class="mb-4" hidden>
+<h3>Student enrollment</h3>
+<label class="form-label" for="studentBirthday">Student’s date of birth</label>
+<p id="birthdayHelp">Enter your child’s birthday to unlock their curriculum. Students must be 6 through 17 years old.</p>
+<input id="studentBirthday" class="form-control" type="date" required aria-describedby="birthdayHelp">
+<label class="form-label mt-3" for="studentProgram">Student program</label>
+<select id="studentProgram" class="form-select" required>
+<option value="">Choose a program</option><option>Mentoring</option><option>Training</option><option>Both</option>
+</select>
+<button class="bfl-account-switch mt-3" type="submit">Complete enrollment</button>
+<p role="status" class="mt-2"></p>
+</form>
 <form id="bflSetPassword" class="mb-3">
 <label class="form-label" for="bflNewPassword">Choose a new Built For Life password</label>
 <input class="form-control" id="bflNewPassword" type="password" autocomplete="new-password" minlength="8" required>
@@ -133,7 +146,7 @@
 </div>
 <div class="bfl-account-row">
 <label class="bfl-account-label" for="bflAgePathway">Age pathway</label>
-<select aria-label="Choose age pathway" class="form-select bfl-account-select" id="bflAgePathway">
+<select aria-label="Choose age pathway" class="form-select bfl-account-select" id="bflAgePathway" hidden>
 <option value="6–8">6–8</option>
 <option value="9–11">9–11</option>
 <option value="12–14">12–14</option>

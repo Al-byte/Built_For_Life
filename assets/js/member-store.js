@@ -14,6 +14,8 @@ const cache = new Map();
 export let member = null;
 export let profile = null;
 export let roles = [];
+export let enrollment = null;
+export let enrollmentError = false;
 let blocked = false;
 const badges = document.querySelectorAll('.bfl-avatar, .bfl-account-identity-badge');
 const badgeKey = 'bfl-member-badge';
@@ -74,20 +76,33 @@ try {
     }
   });
   if (member) {
-    const [records, identity, assignments] = await Promise.all([
+    const [records, identity, assignments, student] = await Promise.all([
       supabase.from('member_records').select('section,value,version').eq('user_id', member.id),
       supabase.from('profiles').select('display_name').eq('id', member.id).maybeSingle(),
-      supabase.from('user_roles').select('role').eq('user_id', member.id)
+      supabase.from('user_roles').select('role').eq('user_id', member.id),
+      supabase.from('student_pathways').select('pathway,program').eq('parent_id', member.id).maybeSingle()
     ]);
     profile = identity.data;
+    enrollment = student.data;
+    enrollmentError = Boolean(student.error);
+    if (!enrollment && !enrollmentError && !document.body.classList.contains('bfl-page--account')) {
+      blocked = true;
+      location.replace(new URL('../../pages/account.html#enrollment', import.meta.url));
+    }
     for (const result of [records, identity, assignments]) if (result.error) throw result.error;
     for (const row of records.data) cache.set(row.section, row);
     roles = assignments.data.map(row => row.role);
 
   }
 } catch {
+  enrollmentError = true;
   blocked = true;
   warn('Member storage is unavailable. Reload before saving changes.');
+}
+export const program = enrollment?.program;
+document.documentElement.dataset.program = program || (member ? 'Pending' : 'Demo');
+if (program === 'Training' && document.body.matches('.bfl-page--playbook, .bfl-page--huddle')) {
+  location.replace(new URL('../../pages/curriculum.html', import.meta.url));
 }
 export const memberInitials = nameInitials(memberName());
 showBadge(memberInitials || (!member && !blocked ? 'JC' : ''));
@@ -130,7 +145,11 @@ export async function writeJson(key, value) {
 }
 
 export function lesson(week) {
-  if (member || blocked) return readJson('lesson' + week, {reflection:'', completed:false});
+  if (member || blocked) {
+    const saved = readJson('lesson' + week, {});
+    const current = saved.byPathway ? saved.byPathway[enrollment?.pathway] : saved;
+    return {reflection: '', completed: false, ...current};
+  }
   return {
     reflection: demo.getStoredValue('bfl-playbook-demo-reflection-' + week, ''),
     completed: week === 1 || demo.getStoredValue('bfl-playbook-demo-completed-' + week) === 'yes'
@@ -139,7 +158,14 @@ export function lesson(week) {
 
 export async function saveLesson(week, reflection, completed) {
   if (blocked) return false;
-  if (member) return writeJson('lesson' + week, {reflection, completed});
+  if (member) {
+    if (!enrollment?.pathway || enrollment.program === 'Training') return false;
+    const key = 'lesson' + week;
+    const saved = readJson(key, {});
+    return writeJson(key, {...saved, byPathway: {
+      ...saved.byPathway, [enrollment.pathway]: {reflection, completed}
+    }});
+  }
   return demo.setStoredValue('bfl-playbook-demo-reflection-' + week, reflection)
     && (!completed || demo.setStoredValue('bfl-playbook-demo-completed-' + week, 'yes'));
 }

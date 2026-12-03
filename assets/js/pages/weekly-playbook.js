@@ -1,3 +1,5 @@
+import { bflCurriculumStages, bflMonthOneLessons } from '../curriculum-content.js';
+import { studentPathway, showCurriculum } from '../student-pathway.js';
 /**
  * BFL page module: weekly-playbook
  * Member and guest interactions.
@@ -17,6 +19,19 @@ initializeNavigation('weekly-playbook');
       3: { week: 'Week 3 · Account', title: 'Own your effort', unlock: 'Nov 2, 2026', days: 14 },
       4: { week: 'Week 4 · Reflect', title: 'Progress with a purpose', unlock: 'Nov 9, 2026', days: 21 }
     };
+    if (studentPathway) {
+      const stage = bflCurriculumStages[studentPathway];
+      const label = stage.title + ' · Ages ' + studentPathway;
+      document.querySelector('.bfl-playbook-pathway').textContent = label;
+      document.querySelector('.bfl-dashboard-lesson-pathway').textContent = label;
+      document.querySelector('.bfl-dashboard-lesson-next h4').textContent = stage.verb;
+      bflMonthOneLessons[studentPathway].forEach((week, index) => {
+        Object.assign(lessons[index + 1], week);
+        const card = document.querySelector('[data-week="' + (index + 1) + '"]');
+        card.querySelector('.bfl-playbook-title').textContent = week.title;
+        card.querySelector('.bfl-playbook-description').textContent = week.description;
+      });
+    }
     const lessonModalEl = document.getElementById('bflLessonModal');
     const lessonModal = bootstrap.Modal.getOrCreateInstance(lessonModalEl);
     const lockedModalEl = document.getElementById('bflLockedLessonModal');
@@ -55,6 +70,11 @@ initializeNavigation('weekly-playbook');
       document.getElementById('bflLessonModalPrompt').textContent = week === 1
         ? 'Your gifts are a starting point. Talent, intelligence, and athletic ability become meaningful when you develop them through consistent action. Production means doing something purposeful with what you have.'
         : 'Choose one gift and put it to work. Keep the action small enough to repeat at home, at school, or with your team. Record your effort in your weekly goals.';
+      if (studentPathway) {
+        document.getElementById('bflLessonModalPrompt').textContent = data.description;
+        document.getElementById('bflLessonModalDescription').textContent = bflCurriculumStages[studentPathway].description;
+        document.querySelector('.bfl-dashboard-lesson-next p').textContent = 'Where could you try this activity today?';
+      }
       document.getElementById('bflLessonReflection').value = lesson(week).reflection;
       document.getElementById('bflLessonSaveStatus').hidden = true;
       document.getElementById('bflMarkCompleted').innerHTML = (lesson(week).completed ? 'Save reflection' : 'Complete lesson') + ' <i class="bi bi-check-lg" aria-hidden="true"></i>';
@@ -99,4 +119,4 @@ initializeNavigation('weekly-playbook');
     refreshStatus();
   })();
 
-if (member) document.querySelector('.bfl-playbook-pathway').textContent = 'Ages ' + (readJson('bfl-account-demo-v1', {}).pathway || '6–8');
+showCurriculum();

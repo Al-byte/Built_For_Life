@@ -69,5 +69,11 @@ function initializeNotifications(page) {
         </div>
       </div>
     </div>`;
+  if (document.documentElement.dataset.program === 'Training') {
+    modal.querySelector('.bfl-notifications-list').textContent = 'No new training notifications.';
+    const link = modal.querySelector('.bfl-notifications-playbook');
+    link.href = page === 'dashboard' ? 'pages/curriculum.html' : 'curriculum.html';
+    link.textContent = 'Open training curriculum';
+  }
   document.body.appendChild(modal);
 }

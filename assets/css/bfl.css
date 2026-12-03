@@ -4552,3 +4552,8 @@ body.bfl-page--progress .bfl-goal-fill {
  #bflTrainingPreview .bfl-dashboard-lesson-body { padding: 26px 22px; }
  #bflTrainingPreview .bfl-dashboard-lesson-actions { margin-top: 28px; }
 }
+
+/* Keep restricted areas out of the layout until enrollment is known. */
+html:not([data-program]) [data-mentoring-only],
+html[data-program="Training"] [data-mentoring-only],
+html[data-program="Pending"] [data-mentoring-only] { display: none !important; }

@@ -1,9 +1,10 @@
+import { studentPathway } from '../student-pathway.js';
 /**
  * BFL page module: plans-membership
  * Member and guest interactions.
  */
 import { initializeNavigation } from '../navigation.js';
-import { readJson, writeJson, member } from '../member-store.js';
+import { readJson, writeJson, member, program } from '../member-store.js';
 
 initializeNavigation('plans-membership');
 
@@ -47,6 +48,7 @@ initializeNavigation('plans-membership');
       node.textContent = state.period === 'monthly' ? 'Flexible monthly demo membership' : `$${amounts.monthly[plan] * 12 - amounts.annual[plan]} less than 12 monthly payments`;
     });
     document.querySelectorAll('[data-plan]').forEach(card => {
+      if (program) card.hidden = card.dataset.plan !== (program === 'Both' ? 'Combined' : program);
       const current = card.dataset.plan === state.plan;
       card.classList.toggle('bfl-plan-current', current);
       const ribbon = card.querySelector('.bfl-plan-ribbon');
@@ -63,13 +65,20 @@ initializeNavigation('plans-membership');
     await persist();
   }));
   document.querySelectorAll('[data-explore]').forEach(button => button.addEventListener('click', () => {
+    if (member && !studentPathway) {
+      location.assign('account.html#enrollment');
+      return;
+    }
     checkoutTrigger = button;
     pendingPlan = button.dataset.explore;
     document.getElementById('bflCheckoutPlan').textContent = pendingPlan + ' membership';
     document.getElementById('bflCheckoutPeriod').textContent = (state.period === 'monthly' ? 'Monthly' : 'Annual') + ' demo billing';
     document.getElementById('bflCheckoutAcknowledged').checked = false;
     document.getElementById('bflCheckoutError').hidden = true;
-    document.getElementById('bflCheckoutPathway').value = state.pathway || '6–8';
+    const selector = document.getElementById('bflCheckoutPathway');
+    selector.value = studentPathway || state.pathway || '6–8';
+    selector.disabled = Boolean(member);
+    if (member) for (const option of selector.options) option.hidden = option.value !== studentPathway;
     document.getElementById('bflConfirmPrice').textContent = '$' + amounts[state.period][pendingPlan];
     exploreModal.show();
   }));
@@ -97,5 +106,9 @@ initializeNavigation('plans-membership');
     }, { once: true });
     exploreModal.hide();
   });
+  if (program) {
+    document.querySelector('.bfl-compare-card').hidden = true;
+    document.querySelector('.bfl-plans-subheading').textContent = 'Your enrolled program: ' + program;
+  }
   paint();
 })();
