@@ -4,7 +4,7 @@
  */
 import { initializeNavigation } from '../navigation.js';
 import { studentPathway, hasEnrollment, enrollmentError } from '../student-pathway.js';
-import { readJson, writeJson, member, roles, memberName, program } from '../member-store.js';
+import { readJson, writeJson, member, roles, memberName, program, students, portalUrl } from '../member-store.js';
 
 initializeNavigation('account');
 
@@ -15,8 +15,54 @@ const memberActions = document.getElementById('bflMemberActions');
 async function initializeMemberAccount() {
   const { supabase } = await import('../supabase-client.js');
   const enrollmentForm = document.getElementById('enrollment');
-  document.getElementById('enrollmentReceipt').hidden = !(studentPathway && location.hash === '#enrollment-complete');
+  const studentName = document.getElementById('studentName');
+  const family = document.getElementById('familyStudents');
+  family.hidden = !students.length || enrollmentError;
+  for (const child of students) {
+    const item = document.createElement('li');
+    item.className = 'mb-3';
+    const link = document.createElement('a');
+    link.href = portalUrl('../index.html', child.id);
+    link.textContent = child.student_name + ' · ' + (child.pathway ? 'Ages ' + child.pathway : 'Outside program age range') + ' · ' + child.program;
+    const details = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = 'Edit student name';
+    const rename = document.createElement('form');
+    const input = document.createElement('input');
+    input.className = 'form-control my-2';
+    input.setAttribute('aria-label', 'Student name or nickname');
+    input.required = true;
+    input.maxLength = 80;
+    input.value = child.student_name;
+    const save = document.createElement('button');
+    save.className = 'bfl-account-outline';
+    save.textContent = 'Save name';
+    const message = document.createElement('p');
+    message.setAttribute('role', 'status');
+    rename.append(input, save, message);
+    rename.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (!input.value.trim()) { input.focus(); return; }
+      save.disabled = true;
+      try {
+        const { error } = await supabase.from('student_enrollments').update({student_name: input.value.trim()})
+          .eq('id', child.id).eq('parent_id', member.id).select('id').single();
+        if (error) throw error;
+        location.reload();
+      } catch { message.textContent = 'Unable to save this name. Please try again.'; }
+      finally { save.disabled = false; }
+    });
+    details.append(summary, rename);
+    item.append(link, details);
+    document.getElementById('familyStudentList').append(item);
+  }
+  document.getElementById('enrollmentReceipt').hidden = !(hasEnrollment && location.hash === '#enrollment-complete');
   enrollmentForm.hidden = !member || hasEnrollment || enrollmentError;
+  document.getElementById('addStudent').addEventListener('click', () => {
+    enrollmentForm.hidden = false;
+    studentName.focus();
+  });
+  const newStudentId = crypto.randomUUID();
   const birthday = document.getElementById('studentBirthday');
   function anniversary(years) {
     const date = new Date(birthday.value + 'T00:00:00Z');
@@ -29,6 +75,7 @@ async function initializeMemberAccount() {
   enrollmentForm.addEventListener('submit', async event => {
     event.preventDefault();
     const today = new Date().toISOString().slice(0, 10);
+    if (!studentName.value.trim()) { studentName.focus(); return; }
     if (anniversary(6) > today || anniversary(18) <= today) {
       birthday.setCustomValidity('Students must be 6 through 17 years old to enroll.');
       birthday.reportValidity();
@@ -39,15 +86,15 @@ async function initializeMemberAccount() {
     if (button.disabled) return;
     button.disabled = true;
     try {
-      const { error } = await supabase.from('student_enrollments').insert({ birth_date: birthday.value, program: document.getElementById('studentProgram').value });
+      const row = {id: newStudentId, student_name: studentName.value.trim(), birth_date: birthday.value, program: document.getElementById('studentProgram').value};
+      const { error } = await supabase.from('student_enrollments').insert(row);
       if (error && error.code !== '23505') {
         status.textContent = error.code === '42501' || error.code === '22008'
           ? 'Enter a birthday for a student aged 6 through 17.'
           : 'Enrollment could not be saved. Please try again.';
         return;
       }
-      location.hash = 'enrollment-complete';
-      location.reload();
+      location.assign(portalUrl('account.html#enrollment-complete', newStudentId));
     } catch {
       status.textContent = 'Enrollment could not be saved. Please try again.';
     } finally {

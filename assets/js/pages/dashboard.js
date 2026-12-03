@@ -1,6 +1,6 @@
 import { bflCurriculumStages, bflMonthOneLessons } from '../curriculum-content.js';
 import { studentPathway, showCurriculum, includesGoal, limitGoalCategories } from '../student-pathway.js';
-import { member, program, lesson, saveLesson, readJson, writeJson } from '../member-store.js';
+import { member, program, lesson, saveLesson, readJson, writeJson, portalUrl } from '../member-store.js';
 import { defaultProgressState, emptyProgressState } from '../progress-defaults.js';
 import { escapeHtml } from '../common.js';
 import { initializeNavigation } from '../navigation.js';
@@ -8,7 +8,7 @@ import { initializeNavigation } from '../navigation.js';
 initializeNavigation('dashboard');
 
 document.querySelector('[data-action="open-current"]').addEventListener('click', () => {
-  window.location.href = program === 'Training' ? 'pages/curriculum.html' : 'pages/weekly-playbook.html';
+  window.location.href = portalUrl(program === 'Training' ? 'pages/curriculum.html' : 'pages/weekly-playbook.html');
 });
 
 const key = 'bfl-progress-goals-prototype-v1';

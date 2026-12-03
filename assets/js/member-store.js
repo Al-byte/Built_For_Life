@@ -15,10 +15,31 @@ export let member = null;
 export let profile = null;
 export let roles = [];
 export let enrollment = null;
+export const students = [];
 export let enrollmentError = false;
 let blocked = false;
 const badges = document.querySelectorAll('.bfl-avatar, .bfl-account-identity-badge');
 const badgeKey = 'bfl-member-badge';
+
+export function portalUrl(path, studentId = enrollment?.id) {
+  const url = new URL(path, location.href);
+  if (studentId) url.searchParams.set('student', studentId);
+  return url;
+}
+
+async function loadStudents(parentId) {
+  let cursor;
+  do {
+    let query = supabase.from('student_pathways').select('id,student_name,pathway,program,created_at')
+      .eq('parent_id', parentId).order('id').limit(200);
+    if (cursor) query = query.gt('id', cursor);
+    const { data, error } = await query;
+    if (error) throw error;
+    students.push(...data);
+    cursor = data.length === 200 ? data.at(-1).id : null;
+  } while (cursor);
+  students.sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id));
+}
 
 function showBadge(initials) {
   for (const badge of badges) {
@@ -76,21 +97,34 @@ try {
     }
   });
   if (member) {
-    const [records, identity, assignments, student] = await Promise.all([
-      supabase.from('member_records').select('section,value,version').eq('user_id', member.id),
+    const [identity, assignments] = await Promise.all([
       supabase.from('profiles').select('display_name').eq('id', member.id).maybeSingle(),
       supabase.from('user_roles').select('role').eq('user_id', member.id),
-      supabase.from('student_pathways').select('pathway,program').eq('parent_id', member.id).maybeSingle()
+      loadStudents(member.id)
     ]);
     profile = identity.data;
-    enrollment = student.data;
-    enrollmentError = Boolean(student.error);
+    const current = new URL(location.href);
+    const selectionKey = 'bfl-active-student:' + member.id;
+    let selected = current.searchParams.get('student');
+    try { selected ??= sessionStorage.getItem(selectionKey); } catch {}
+    enrollment = students.find(student => student.id === selected) || students[0] || null;
+    if (enrollment) {
+      try { sessionStorage.setItem(selectionKey, enrollment.id); } catch {}
+      if (current.searchParams.has('student') && current.searchParams.get('student') !== enrollment.id) {
+        location.replace(portalUrl(new URL('../../pages/account.html', import.meta.url)));
+        blocked = true;
+      }
+      history.replaceState(history.state, '', portalUrl(current));
+      const { data, error } = await supabase.from('member_records').select('section,value,version')
+        .eq('user_id', member.id).eq('student_id', enrollment.id);
+      if (error) throw error;
+      for (const row of data) cache.set(row.section, row);
+    }
     if (!enrollment && !enrollmentError && !document.body.classList.contains('bfl-page--account')) {
       blocked = true;
       location.replace(new URL('../../pages/account.html#enrollment', import.meta.url));
     }
-    for (const result of [records, identity, assignments]) if (result.error) throw result.error;
-    for (const row of records.data) cache.set(row.section, row);
+    for (const result of [identity, assignments]) if (result.error) throw result.error;
     roles = assignments.data.map(row => row.role);
 
   }
@@ -102,7 +136,7 @@ try {
 export const program = enrollment?.program;
 document.documentElement.dataset.program = program || (member ? 'Pending' : 'Demo');
 if (program === 'Training' && document.body.matches('.bfl-page--playbook, .bfl-page--huddle')) {
-  location.replace(new URL('../../pages/curriculum.html', import.meta.url));
+  location.replace(portalUrl(new URL('../../pages/curriculum.html', import.meta.url)));
 }
 export const memberInitials = nameInitials(memberName());
 showBadge(memberInitials || (!member && !blocked ? 'JC' : ''));
@@ -122,14 +156,15 @@ export function readJson(key, fallback = null) {
 export async function writeJson(key, value) {
   if (blocked) return false;
   if (!member) return demo.writeJson(key, value);
+  if (!enrollment) return false;
   const section = sections[key];
   const previous = cache.get(section);
-  const row = {user_id: member.id, section, value: structuredClone(value), version: crypto.randomUUID()};
+  const row = {user_id: member.id, student_id: enrollment.id, section, value: structuredClone(value), version: crypto.randomUUID()};
   document.body.inert = true;
   try {
     const table = supabase.from('member_records');
     const request = previous
-      ? table.update({value: row.value, version: row.version}).eq('user_id', member.id).eq('section', section).eq('version', previous.version)
+      ? table.update({value: row.value, version: row.version}).eq('user_id', member.id).eq('student_id', enrollment.id).eq('section', section).eq('version', previous.version)
       : table.insert(row);
     const { error } = await request.select('version').single();
     if (error) throw error;

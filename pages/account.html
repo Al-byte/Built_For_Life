@@ -112,9 +112,16 @@
 </form>
 </details>
 <div id="bflMemberActions" hidden>
-<p id="enrollmentReceipt" role="status" hidden>Student enrollment saved. <a href="curriculum.html">Open your curriculum</a></p>
+<p id="enrollmentReceipt" role="status" hidden>Student added. <a href="../index.html">Open student portal</a></p>
+<section id="familyStudents" class="mb-4" hidden>
+<h3>Your children</h3>
+<ul id="familyStudentList" class="list-unstyled"></ul>
+<button class="bfl-account-outline" type="button" id="addStudent" aria-controls="enrollment">Add another child</button>
+</section>
 <form id="enrollment" class="mb-4" hidden>
 <h3>Student enrollment</h3>
+<label class="form-label" for="studentName">Student’s name or nickname</label>
+<input class="form-control mb-3" id="studentName" required maxlength="80">
 <label class="form-label" for="studentBirthday">Student’s date of birth</label>
 <p id="birthdayHelp">Enter your child’s birthday to unlock their curriculum. Students must be 6 through 17 years old.</p>
 <input id="studentBirthday" class="form-control" type="date" required aria-describedby="birthdayHelp">
@@ -122,7 +129,7 @@
 <select id="studentProgram" class="form-select" required>
 <option value="">Choose a program</option><option>Mentoring</option><option>Training</option><option>Both</option>
 </select>
-<button class="bfl-account-switch mt-3" type="submit">Complete enrollment</button>
+<button class="bfl-account-switch mt-3" type="submit">Add student</button>
 <p role="status" class="mt-2"></p>
 </form>
 <form id="bflSetPassword" class="mb-3">

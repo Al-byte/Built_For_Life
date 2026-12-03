@@ -4,6 +4,8 @@
  * Each HTML page retains the same markup and breadcrumb; only the active
  * sidebar entry is selected here.
  */
+import { enrollment, students, portalUrl } from './member-store.js';
+
 const PAGE_LABELS = Object.freeze({
   dashboard: 'My dashboard',
   curriculum: 'Our curriculum',
@@ -33,6 +35,31 @@ export function initializeNavigation(page) {
     });
   }
 
+  if (enrollment) {
+    for (const link of document.querySelectorAll('a[href]')) {
+      if (link.origin === location.origin && /\.html$/.test(link.pathname) && !link.getAttribute('href').startsWith('#')) {
+        link.href = portalUrl(link.href);
+      }
+    }
+    const bar = document.createElement('div');
+    bar.className = 'bfl-student-switcher';
+    const label = document.createElement('label');
+    label.htmlFor = 'activeStudent';
+    label.textContent = 'Student portal';
+    const select = document.createElement('select');
+    select.className = 'form-select';
+    select.id = label.htmlFor;
+    for (const child of students) {
+      select.add(new Option(child.student_name + ' · ' + child.program, child.id));
+    }
+    select.value = enrollment.id;
+    select.addEventListener('change', () => {
+      const destination = page === 'account' ? 'account.html' : new URL('../../index.html', import.meta.url);
+      location.assign(portalUrl(destination, select.value));
+    });
+    bar.append(label, select);
+    document.querySelector('.bfl-topbar').after(bar);
+  }
   if (!sidebar) return;
   sidebar.addEventListener('click', (event) => {
     if (!event.target.closest('a[href]') || window.innerWidth >= 992) return;
