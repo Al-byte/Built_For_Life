@@ -89,8 +89,12 @@ lessonDialog.addEventListener('show.bs.modal', () => {
 completeLesson.addEventListener('click', async () => {
   const saved = await saveLesson(2, reflection.value, true);
   refreshLessonCompletion();
-  lessonStatus.textContent = saved ? 'Lesson complete. Reflection saved.' : 'Unable to save your lesson.';
-  lessonStatus.hidden = false;
+  if (saved) {
+    bootstrap.Modal.getOrCreateInstance(lessonDialog).hide();
+  } else {
+    lessonStatus.textContent = 'Unable to save your lesson.';
+    lessonStatus.hidden = false;
+  }
 });
 refreshLessonCompletion();
 

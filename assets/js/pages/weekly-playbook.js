@@ -110,7 +110,7 @@ initializeNavigation('weekly-playbook');
       if (!saved) { status.textContent = 'Unable to save this lesson.'; return; }
       refreshStatus();
       document.getElementById('bflMarkCompleted').innerHTML = 'Save reflection <i class="bi bi-check-lg" aria-hidden="true"></i>';
-      status.textContent = 'Your reflection is saved.';
+      lessonModal.hide();
 
     });
     lessonModalEl.addEventListener('shown.bs.modal', () => {
