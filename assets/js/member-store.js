@@ -199,20 +199,23 @@ function pathwayLesson(saved, pathway) {
   return saved?.byPathway ? saved.byPathway[pathway] : saved;
 }
 
-export async function familyLessonCompletion(children) {
+export async function familyPathwayProgress(children) {
   if (!member || isStudent || blocked) throw new Error('Family progress unavailable');
   const completed = new Map();
+  const goals = new Map();
   for (let i = 0; i < children.length; i += 50) {
     const batch = children.slice(i, i + 50);
     const pathways = new Map(batch.map(child => [child.id, child.pathway]));
-    const { data, error } = await supabase.from('member_records').select('student_id,section,value')
-      .eq('user_id', member.id).in('student_id', [...pathways.keys()]).in('section', ['lesson1', 'lesson2']);
+    const { data, error } = await supabase.from('member_records')
+      .select('student_id,section,goals:value->goals,byPathway:value->byPathway,completed:value->completed')
+      .eq('user_id', member.id).in('student_id', [...pathways.keys()]).in('section', ['lesson1', 'lesson2', 'progress']);
     if (error) throw error;
     for (const row of data) {
-      completed.set(row.student_id + ':' + row.section, Boolean(pathwayLesson(row.value, pathways.get(row.student_id))?.completed));
+      if (row.section === 'progress') goals.set(row.student_id, row.goals || []);
+      else completed.set(row.student_id + ':' + row.section, Boolean(pathwayLesson(row, pathways.get(row.student_id))?.completed));
     }
   }
-  return completed;
+  return {completed, goals};
 }
 
 export function lesson(week) {

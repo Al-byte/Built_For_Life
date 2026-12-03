@@ -1,6 +1,6 @@
 import { bflCurriculumStages, bflMonthOneLessons } from '../curriculum-content.js';
 import { studentPathway, showCurriculum, includesGoal, limitGoalCategories } from '../student-pathway.js';
-import { member, program, lesson, saveLesson, readJson, writeJson, portalUrl, enrollment, students, isStudent, familyLessonCompletion } from '../member-store.js';
+import { member, program, lesson, saveLesson, readJson, writeJson, portalUrl, enrollment, students, isStudent, familyPathwayProgress } from '../member-store.js';
 import { defaultProgressState, emptyProgressState } from '../progress-defaults.js';
 import { escapeHtml } from '../common.js';
 import { initializeNavigation } from '../navigation.js';
@@ -23,6 +23,8 @@ stats[2].textContent = state.checkin.savedAt ? '1 logged' : '0 logged';
 if (member) document.querySelector('.bfl-welcome').textContent = 'Welcome back. Here’s your progress this week.';
 
 function renderGoals() {
+  const training = document.getElementById('active-training-goals');
+  if (training) renderTrainingGoals(training, state.goals);
   list.innerHTML = state.goals.map((goal, index) => {
     if (!includesGoal(goal.category)) return '';
     const done = Number(goal.done), target = Number(goal.target);
@@ -144,8 +146,23 @@ if (program === 'Mentoring') {
 }
 showCurriculum();
 
+function renderTrainingGoals(summary, goals) {
+  const physical = goals.filter(goal => goal.category === 'Physical development');
+  const count = physical.filter(goal => goal.done >= goal.target).length;
+  summary.textContent = physical.length ? count + ' of ' + physical.length + ' training goals complete' : 'No training goals recorded yet.';
+  if (physical.length) {
+    const items = document.createElement('ul');
+    for (const goal of physical) {
+      const item = document.createElement('li');
+      item.textContent = goal.name + ' · ' + goal.done + ' / ' + goal.target + ' ' + goal.unit;
+      items.append(item);
+    }
+    summary.append(items);
+  }
+}
+
 if (member && !isStudent && enrollment) {
-  const mentoringCards = [];
+  const siblingCards = [];
   const fragment = document.createDocumentFragment();
   for (const child of students) {
     const selected = child.id === enrollment.id;
@@ -167,22 +184,41 @@ if (member && !isStudent && enrollment) {
       section.removeAttribute('data-mentoring-only');
       section.hidden = !stage || child.program === 'Training' || !selected;
     }
-    if (!selected && stage && child.program !== 'Training') mentoringCards.push({child, card});
+    let training;
+    if (stage && child.program !== 'Mentoring') {
+      const heading = document.createElement('h3');
+      heading.className = 'h5 mt-4';
+      heading.textContent = 'Training progress';
+      training = document.createElement('div');
+      const link = document.createElement('a');
+      link.className = 'bfl-section-link';
+      link.href = portalUrl('pages/progress-goals.html', child.id);
+      link.textContent = 'View training goals';
+      card.append(heading, training, link);
+      if (selected) {
+        training.id = 'active-training-goals';
+        renderTrainingGoals(training, state.goals);
+      } else training.textContent = 'Loading training goals…';
+    }
+    if (!selected && stage) siblingCards.push({child, card, training});
     fragment.append(card);
   }
   if (studentPathway) document.querySelector('.bfl-horizon-card').before(fragment);
   else document.getElementById('mainContent').append(fragment);
   try {
-    const completed = await familyLessonCompletion(mentoringCards.map(entry => entry.child));
-    for (const {child, card} of mentoringCards) {
+    const {completed, goals} = await familyPathwayProgress(siblingCards.map(entry => entry.child));
+    for (const {child, card, training} of siblingCards) {
+      if (training) renderTrainingGoals(training, goals.get(child.id) || []);
+      if (child.program === 'Training') continue;
       renderCompletion(card, [1, 2].map(week => completed.get(child.id + ':lesson' + week)));
       card.querySelector('.bfl-pathway-progress').hidden = false;
       card.querySelector('.bfl-week-timeline').hidden = false;
     }
   } catch {
-    for (const {card} of mentoringCards) {
+    for (const {card, training} of siblingCards) {
+      if (training) training.replaceChildren();
       const notice = document.createElement('p');
-      notice.textContent = 'Lesson progress could not be loaded. Refresh to try again.';
+      notice.textContent = 'Progress could not be loaded. Refresh to try again.';
       card.append(notice);
     }
   }
