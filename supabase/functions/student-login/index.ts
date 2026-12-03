@@ -24,17 +24,30 @@ Deno.serve(async req => {
   const body = await req.json().catch(() => null);
   if (!body || typeof body.studentId !== 'string' || typeof body.username !== 'string' ||
       !/^[a-z0-9_]{3,30}$/.test(body.username) || typeof body.password !== 'string' ||
-      body.password.length < 8 || new TextEncoder().encode(body.password).length > 72) {
+      (body.password.length > 0 && body.password.length < 8) || new TextEncoder().encode(body.password).length > 72) {
     return reply(400, 'Use a 3–30 character username and a password of at least 8 characters (up to 72 bytes).');
   }
   const { data: child, error } = await admin.from('student_enrollments')
     .select('login_id,student_username').eq('id', body.studentId).eq('parent_id', user.id).maybeSingle();
   if (error || !child) return reply(403, 'This student is unavailable.');
+  if (body.previousUsername !== undefined && body.previousUsername !== child.student_username) {
+    return reply(409, 'This login changed. Refresh the page before editing.');
+  }
   if (child.login_id) {
-    if (body.username !== child.student_username) return reply(409, 'Use the existing student username.');
-    const result = await admin.auth.admin.updateUserById(child.login_id, { password: body.password });
-    if (result.error) return reply(400, 'Password could not be updated. Try another password.');
+    const changes: { email?: string; email_confirm?: boolean; password?: string } = {};
+    if (body.username !== child.student_username) {
+      changes.email = body.username + '@students.bfl.invalid';
+      changes.email_confirm = true;
+    }
+    if (body.password) changes.password = body.password;
+    if (!Object.keys(changes).length) return reply(400, 'Change the username or enter a new password.');
+    const result = await admin.auth.admin.updateUserById(child.login_id, changes);
+    if (result.error) {
+      if (result.error.code === 'email_exists') return reply(409, 'That username is taken. Choose another.');
+      return reply(400, 'Student login could not be updated. Check the username and password and try again.');
+    }
   } else {
+    if (!body.password) return reply(400, 'Enter a password to create this login.');
     const result = await admin.auth.admin.createUser({
       email: body.username + '@students.bfl.invalid', email_confirm: true, password: body.password,
       app_metadata: { account_type: 'student', parent_id: user.id, enrollment_id: body.studentId }

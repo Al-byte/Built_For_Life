@@ -57,37 +57,45 @@ async function initializeMemberAccount() {
     details.append(summary, rename);
     const credentials = document.createElement('details');
     const loginSummary = document.createElement('summary');
-    loginSummary.textContent = child.student_username ? 'Manage student login' : 'Create student login';
     const form = document.createElement('form');
     form.innerHTML = `<label class="d-block my-2">Student username
       <input class="form-control" name="username" required pattern="[A-Za-z0-9_]{3,30}" maxlength="30" autocomplete="off" spellcheck="false">
       <small>3–30 letters, numbers, or underscores.</small></label>
       <label class="d-block my-2">New student password
-      <input class="form-control" type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+      <input class="form-control" type="password" name="password" minlength="8" autocomplete="new-password">
+      <small hidden>Leave blank to keep the current password.</small></label>
       <button class="bfl-account-outline">Save student login</button><p role="status"></p>`;
     const username = form.elements.namedItem('username');
-    username.value = child.student_username || '';
-    username.readOnly = Boolean(child.student_username);
+    const password = form.elements.password;
+    const button = form.querySelector('button');
+    function renderLoginForm() {
+      const editing = Boolean(child.student_username);
+      username.value = child.student_username || '';
+      password.required = !editing;
+      password.nextElementSibling.hidden = !editing;
+      loginSummary.textContent = editing ? 'Edit student login' : 'Create student login';
+      button.textContent = editing ? 'Save changes' : 'Save student login';
+    }
+    renderLoginForm();
     form.addEventListener('submit', async event => {
       event.preventDefault();
-      const button = form.querySelector('button');
       const status = form.querySelector('[role="status"]');
       if (button.disabled) return;
       button.disabled = true;
+      const nextUsername = username.value.trim().toLowerCase();
+      const created = !child.student_username;
       try {
         const { error } = await supabase.functions.invoke('student-login', { body: {
-          studentId: child.id, username: username.value.trim().toLowerCase(), password: form.elements.password.value
+          studentId: child.id, previousUsername: child.student_username || null, username: nextUsername, password: password.value
         } });
         if (error) {
           const response = await error.context?.json?.();
           throw new Error(response?.message || 'Unable to save the student login.');
         }
-        username.value = username.value.trim().toLowerCase();
-        const created = !username.readOnly;
-        username.readOnly = true;
-        form.elements.password.value = '';
-        loginSummary.textContent = 'Manage student login';
-        status.textContent = created ? '' : 'Student password updated.';
+        child.student_username = nextUsername;
+        password.value = '';
+        renderLoginForm();
+        status.textContent = created ? '' : 'Student login updated.';
         if (created) {
           button.disabled = false;
           button.focus();
