@@ -4,7 +4,7 @@
  */
 import { initializeNavigation } from '../navigation.js';
 import { studentPathway, hasEnrollment, enrollmentError } from '../student-pathway.js';
-import { readJson, writeJson, member, roles, memberName, program, students, enrollment, portalUrl, isStudent } from '../member-store.js';
+import { readJson, writeJson, member, roles, memberName, program, students, enrollment, portalUrl, isStudent, accountLabel } from '../member-store.js';
 
 initializeNavigation('account');
 
@@ -247,7 +247,7 @@ initializeMemberAccount().catch(() => {
     function renderBflDemo() {
       pathwayInput.value = bflDemo.pathway;
       roleValue.textContent = member ? roles.join(', ') || 'Member' : bflDemo.role;
-      identityNote.textContent = member ? "Member account" : `${bflDemo.role} demo · No real account`;
+      identityNote.textContent = accountLabel || `${bflDemo.role} demo · No real account`;
     }
     async function storeBflDemo() {
       return writeJson(BFL_DEMO_STORAGE_KEY, member ? {pathway: bflDemo.pathway} : bflDemo);
@@ -274,6 +274,10 @@ initializeMemberAccount().catch(() => {
     renderBflDemo();
 
 if (member) {
+  document.getElementById('memberAccountTitle').textContent = accountLabel;
+  document.querySelector('.bfl-welcome').textContent = isStudent
+    ? 'View your student profile and manage your password.'
+    : 'Manage your children’s portals and student logins.';
   const assigned = document.createElement('span');
   assigned.textContent = studentPathway ? 'Ages ' + studentPathway + ' · ' + program : enrollmentError
     ? 'Unable to load enrollment. Refresh to try again.' : hasEnrollment
