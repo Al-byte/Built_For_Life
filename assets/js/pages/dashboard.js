@@ -171,10 +171,18 @@ function addTrainingProgress(card, child, selected) {
     const container = document.createElement('div');
     card.querySelector('.bfl-pathway-areas').before(container);
     addTrainingPilot(container, child, cardTemplate, renderRing);
+    const physical = [...card.querySelectorAll('.bfl-pathway-area')].find(area => area.textContent.trim() === 'Physical development');
+    const goalsLink = document.createElement('a');
+    goalsLink.href = portalUrl('pages/progress-goals.html', child.id);
+    goalsLink.className = 'text-reset text-decoration-none';
+    goalsLink.setAttribute('aria-label', 'View physical development goals for ' + child.student_name);
+    goalsLink.append(...physical.childNodes);
+    physical.append(goalsLink);
+    return;
   }
   const heading = document.createElement('h3');
   heading.className = 'h5 mt-4';
-  heading.textContent = pilot ? 'Personal training goals' : 'Training progress';
+  heading.textContent = 'Training progress';
   const training = document.createElement('div');
   const link = document.createElement('a');
   link.className = 'bfl-section-link mt-3';

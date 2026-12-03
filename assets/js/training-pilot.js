@@ -1,6 +1,5 @@
 import { supabase } from './supabase-client.js';
 import { isStudent } from './member-store.js';
-import { escapeHtml } from './common.js';
 
 export function addTrainingPilot(container, child, template, renderRing) {
   const panel = document.createElement('section');
@@ -34,7 +33,6 @@ export function addTrainingPilot(container, child, template, renderRing) {
     const ring = progress.querySelector('.bfl-progress-donut');
     ring.setAttribute('aria-label', 'Weekly training completion');
     renderRing(ring, total * 25);
-    progress.querySelector('.bfl-progress-copy strong').textContent = 'Weekly training';
     progress.querySelector('.bfl-progress-copy p').textContent = total + ' of 4 training weeks complete';
     const timeline = template.querySelector('.bfl-week-timeline').cloneNode(true);
     timeline.removeAttribute('data-mentoring-only');
@@ -48,17 +46,34 @@ export function addTrainingPilot(container, child, template, renderRing) {
       step.classList.toggle('current', week === current);
       dot.classList.toggle('current', week === current);
       dot.classList.toggle('done', done);
-      dot.textContent = done ? '✓' : week.available ? String(week.week) : '🔒';
+      if (done || week.available) dot.textContent = done ? '✓' : String(week.week);
+      else dot.innerHTML = '<i aria-hidden="true" class="bi bi-lock"></i>';
       const state = done ? 'Complete' : week.available ? 'Open' : 'Locked';
-      step.querySelector('.bfl-timeline-label').textContent = 'W' + week.week + ' · ' + state;
+      step.querySelector('.bfl-timeline-label').textContent = 'W' + week.week + ' · ' + ['Baseline', 'Practice', 'Control', 'Reflect'][i];
       if (!week.available) {
         step.title = 'Opens ' + week.opens_on + ' (UTC)';
         continue;
       }
-      const details = document.createElement('details');
+      const details = document.createElement('section');
       details.className = 'mb-3';
-      details.open = week === current;
-      details.innerHTML = '<summary>Week ' + week.week + ' · ' + escapeHtml(week.title) + '</summary>';
+      details.hidden = true;
+      details.id = 'training-' + child.id + '-week-' + week.week;
+      const title = document.createElement('h3');
+      title.className = 'h5';
+      title.textContent = week.title;
+      details.append(title);
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'bfl-week-toggle';
+      toggle.setAttribute('aria-label', 'Week ' + week.week + ': ' + week.title + ' (' + state + ')');
+      toggle.setAttribute('aria-controls', details.id);
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.append(...step.childNodes);
+      step.append(toggle);
+      toggle.onclick = () => {
+        details.hidden = !details.hidden;
+        toggle.setAttribute('aria-expanded', String(!details.hidden));
+      };
       const instruction = document.createElement('p');
       instruction.className = 'mt-2';
       instruction.textContent = week.activity;
@@ -67,12 +82,6 @@ export function addTrainingPilot(container, child, template, renderRing) {
       details.append(instruction, count);
       if (isStudent && !done) addLogForm(details, week);
       panel.append(details);
-    }
-    const next = weeks.find(week => !week.available);
-    if (next) {
-      const release = document.createElement('p');
-      release.textContent = 'Week ' + next.week + ' opens ' + next.opens_on + ' (UTC).';
-      panel.append(release);
     }
     if (message) {
       const receipt = document.createElement('p');

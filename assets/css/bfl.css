@@ -4570,3 +4570,15 @@ html[data-program="Pending"] [data-mentoring-only] { display: none !important; }
 .bfl-student-switcher .form-select { width: auto; max-width: 100%; }
 .bfl-pathway-card + .bfl-pathway-card { margin-top: 1rem; }
 .bfl-pathway-card [hidden] { display: none !important; }
+.bfl-week-toggle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: inherit;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+}
+.bfl-week-toggle:hover .bfl-timeline-label { text-decoration: underline; }
+.bfl-pathway-area > a { display: inline-flex; align-items: center; gap: inherit; }
