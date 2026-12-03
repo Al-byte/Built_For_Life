@@ -4,6 +4,7 @@ import { member, program, lesson, saveLesson, readJson, writeJson, portalUrl, en
 import { defaultProgressState, emptyProgressState } from '../progress-defaults.js';
 import { escapeHtml } from '../common.js';
 import { initializeNavigation } from '../navigation.js';
+import { addTrainingPilot } from '../training-pilot.js';
 
 initializeNavigation('dashboard');
 
@@ -165,9 +166,15 @@ function renderTrainingGoals(summary, goals) {
 }
 
 function addTrainingProgress(card, child, selected) {
+  const pilot = child.pathway === '15–17';
+  if (pilot) {
+    const container = document.createElement('div');
+    card.querySelector('.bfl-pathway-areas').before(container);
+    addTrainingPilot(container, child, cardTemplate, renderRing);
+  }
   const heading = document.createElement('h3');
   heading.className = 'h5 mt-4';
-  heading.textContent = 'Training progress';
+  heading.textContent = pilot ? 'Personal training goals' : 'Training progress';
   const training = document.createElement('div');
   const link = document.createElement('a');
   link.className = 'bfl-section-link mt-3';
