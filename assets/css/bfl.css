@@ -4568,3 +4568,5 @@ html[data-program="Pending"] [data-mentoring-only] { display: none !important; }
   border-bottom: 1px solid #e6e9df;
 }
 .bfl-student-switcher .form-select { width: auto; max-width: 100%; }
+.bfl-pathway-card + .bfl-pathway-card { margin-top: 1rem; }
+.bfl-pathway-card [hidden] { display: none !important; }

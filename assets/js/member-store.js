@@ -195,10 +195,30 @@ export async function writeJson(key, value) {
   }
 }
 
+function pathwayLesson(saved, pathway) {
+  return saved?.byPathway ? saved.byPathway[pathway] : saved;
+}
+
+export async function familyLessonCompletion(children) {
+  if (!member || isStudent || blocked) throw new Error('Family progress unavailable');
+  const completed = new Map();
+  for (let i = 0; i < children.length; i += 50) {
+    const batch = children.slice(i, i + 50);
+    const pathways = new Map(batch.map(child => [child.id, child.pathway]));
+    const { data, error } = await supabase.from('member_records').select('student_id,section,value')
+      .eq('user_id', member.id).in('student_id', [...pathways.keys()]).in('section', ['lesson1', 'lesson2']);
+    if (error) throw error;
+    for (const row of data) {
+      completed.set(row.student_id + ':' + row.section, Boolean(pathwayLesson(row.value, pathways.get(row.student_id))?.completed));
+    }
+  }
+  return completed;
+}
+
 export function lesson(week) {
   if (member || blocked) {
     const saved = readJson('lesson' + week, {});
-    const current = saved.byPathway ? saved.byPathway[enrollment?.pathway] : saved;
+    const current = pathwayLesson(saved, enrollment?.pathway);
     return {reflection: '', completed: false, ...current};
   }
   return {

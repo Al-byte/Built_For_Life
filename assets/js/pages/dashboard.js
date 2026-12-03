@@ -1,6 +1,6 @@
 import { bflCurriculumStages, bflMonthOneLessons } from '../curriculum-content.js';
 import { studentPathway, showCurriculum, includesGoal, limitGoalCategories } from '../student-pathway.js';
-import { member, program, lesson, saveLesson, readJson, writeJson, portalUrl } from '../member-store.js';
+import { member, program, lesson, saveLesson, readJson, writeJson, portalUrl, enrollment, students, isStudent, familyLessonCompletion } from '../member-store.js';
 import { defaultProgressState, emptyProgressState } from '../progress-defaults.js';
 import { escapeHtml } from '../common.js';
 import { initializeNavigation } from '../navigation.js';
@@ -66,19 +66,25 @@ const lessonDialog = document.getElementById('bflDashboardLessonModal');
 const reflection = document.getElementById('bflDashboardReflection');
 const completeLesson = document.getElementById('bflDashboardCompleteLesson');
 const lessonStatus = document.getElementById('bflDashboardLessonStatus');
-function refreshLessonCompletion() {
-  const total = Number(lesson(1).completed) + Number(lesson(2).completed);
-  stats[0].textContent = total + ' / 4';
-  const donut = document.querySelector('.bfl-progress-donut');
+const activeCard = document.querySelector('.bfl-pathway-card');
+const cardTemplate = activeCard.cloneNode(true);
+function renderCompletion(card, weeks) {
+  const total = weeks.filter(Boolean).length;
+  const donut = card.querySelector('.bfl-progress-donut');
   donut.setAttribute('aria-valuenow', total * 25);
   donut.style.background = `conic-gradient(#e9c852 ${total * 25}%, #ddd 0)`;
   donut.querySelector('strong').textContent = total * 25 + '%';
-  document.querySelector('.bfl-progress-copy p').textContent = total + ' of 4 lessons complete';
-  [...document.querySelectorAll('.bfl-week-dot')].slice(0,2).forEach((dot, i) => {
-    const done = lesson(i+1).completed;
+  card.querySelector('.bfl-progress-copy p').textContent = total + ' of 4 lessons complete';
+  [...card.querySelectorAll('.bfl-week-dot')].slice(0,2).forEach((dot, i) => {
+    const done = weeks[i];
     dot.classList.toggle('done', done);
     dot.textContent = done ? '✓' : String(i+1);
   });
+}
+function refreshLessonCompletion() {
+  const weeks = [lesson(1).completed, lesson(2).completed];
+  stats[0].textContent = weeks.filter(Boolean).length + ' / 4';
+  renderCompletion(activeCard, weeks);
   completeLesson.textContent = lesson(2).completed ? 'Save reflection' : 'Complete lesson';
 }
 lessonDialog.addEventListener('show.bs.modal', () => {
@@ -137,3 +143,47 @@ if (program === 'Mentoring') {
   for (const area of document.querySelectorAll('.bfl-pathway-area')) area.hidden = area.textContent.trim() === 'Physical development';
 }
 showCurriculum();
+
+if (member && !isStudent && enrollment) {
+  const mentoringCards = [];
+  const fragment = document.createDocumentFragment();
+  for (const child of students) {
+    const selected = child.id === enrollment.id;
+    const card = selected ? activeCard : cardTemplate.cloneNode(true);
+    const title = card.querySelector('.bfl-pathway-title');
+    title.id = 'pathway-' + child.id;
+    card.setAttribute('aria-labelledby', title.id);
+    card.querySelector('.bfl-card-eyebrow').textContent = 'Development pathway';
+    title.textContent = child.student_name;
+    const stage = bflCurriculumStages[child.pathway];
+    card.querySelector('.bfl-pathway-subtitle').textContent = stage
+      ? stage.title + ' · Ages ' + child.pathway + ' · ' + child.program
+      : 'Outside program age range · ' + child.program;
+    for (const area of card.querySelectorAll('.bfl-pathway-area')) {
+      const physical = area.textContent.trim() === 'Physical development';
+      area.hidden = !stage || (physical ? child.program === 'Mentoring' : child.program === 'Training');
+    }
+    for (const section of card.querySelectorAll('[data-mentoring-only]')) {
+      section.removeAttribute('data-mentoring-only');
+      section.hidden = !stage || child.program === 'Training' || !selected;
+    }
+    if (!selected && stage && child.program !== 'Training') mentoringCards.push({child, card});
+    fragment.append(card);
+  }
+  if (studentPathway) document.querySelector('.bfl-horizon-card').before(fragment);
+  else document.getElementById('mainContent').append(fragment);
+  try {
+    const completed = await familyLessonCompletion(mentoringCards.map(entry => entry.child));
+    for (const {child, card} of mentoringCards) {
+      renderCompletion(card, [1, 2].map(week => completed.get(child.id + ':lesson' + week)));
+      card.querySelector('.bfl-pathway-progress').hidden = false;
+      card.querySelector('.bfl-week-timeline').hidden = false;
+    }
+  } catch {
+    for (const {card} of mentoringCards) {
+      const notice = document.createElement('p');
+      notice.textContent = 'Lesson progress could not be loaded. Refresh to try again.';
+      card.append(notice);
+    }
+  }
+}
