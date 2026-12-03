@@ -104,8 +104,15 @@ initializeNavigation('weekly-playbook');
     });
     document.getElementById('bflMarkCompleted').addEventListener('click', async () => {
       if (currentLesson == null) return;
-      const saved = await saveLesson(currentLesson, document.getElementById('bflLessonReflection').value, true);
+      const reflection = document.getElementById('bflLessonReflection');
       const status = document.getElementById('bflLessonSaveStatus');
+      if (!reflection.value.trim()) {
+        status.textContent = 'Enter a reflection before saving.';
+        status.hidden = false;
+        reflection.focus();
+        return;
+      }
+      const saved = await saveLesson(currentLesson, reflection.value, true);
       status.hidden = false;
       if (!saved) { status.textContent = 'Unable to save this lesson.'; return; }
       refreshStatus();

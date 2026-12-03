@@ -157,7 +157,7 @@ export function lesson(week) {
 }
 
 export async function saveLesson(week, reflection, completed) {
-  if (blocked) return false;
+  if (blocked || (completed && !reflection.trim())) return false;
   if (member) {
     if (!enrollment?.pathway || enrollment.program === 'Training') return false;
     const key = 'lesson' + week;

@@ -87,6 +87,12 @@ lessonDialog.addEventListener('show.bs.modal', () => {
   refreshLessonCompletion();
 });
 completeLesson.addEventListener('click', async () => {
+  if (!reflection.value.trim()) {
+    lessonStatus.textContent = 'Enter a reflection before saving.';
+    lessonStatus.hidden = false;
+    reflection.focus();
+    return;
+  }
   const saved = await saveLesson(2, reflection.value, true);
   refreshLessonCompletion();
   if (saved) {
