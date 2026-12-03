@@ -70,12 +70,14 @@ const completeLesson = document.getElementById('bflDashboardCompleteLesson');
 const lessonStatus = document.getElementById('bflDashboardLessonStatus');
 const activeCard = document.querySelector('.bfl-pathway-card');
 const cardTemplate = activeCard.cloneNode(true);
+function renderRing(donut, percent) {
+  donut.setAttribute('aria-valuenow', percent);
+  donut.style.background = `conic-gradient(#e9c852 ${percent}%, #ddd 0)`;
+  donut.querySelector('strong').textContent = percent + '%';
+}
 function renderCompletion(card, weeks) {
   const total = weeks.filter(Boolean).length;
-  const donut = card.querySelector('.bfl-progress-donut');
-  donut.setAttribute('aria-valuenow', total * 25);
-  donut.style.background = `conic-gradient(#e9c852 ${total * 25}%, #ddd 0)`;
-  donut.querySelector('strong').textContent = total * 25 + '%';
+  renderRing(card.querySelector('.bfl-progress-donut'), total * 25);
   card.querySelector('.bfl-progress-copy p').textContent = total + ' of 4 lessons complete';
   [...card.querySelectorAll('.bfl-week-dot')].slice(0,2).forEach((dot, i) => {
     const done = weeks[i];
@@ -148,18 +150,38 @@ showCurriculum();
 
 function renderTrainingGoals(summary, goals) {
   const physical = goals.filter(goal => goal.category === 'Physical development');
-  const count = physical.filter(goal => goal.done >= goal.target).length;
-  summary.textContent = physical.length ? count + ' of ' + physical.length + ' training goals complete' : 'No training goals recorded yet.';
-  if (physical.length) {
-    const items = document.createElement('ul');
-    for (const goal of physical) {
-      const item = document.createElement('li');
-      item.textContent = goal.name + ' · ' + goal.done + ' / ' + goal.target + ' ' + goal.unit;
-      items.append(item);
-    }
-    summary.append(items);
+  summary.textContent = physical.length ? '' : 'No training goals recorded yet.';
+  for (const goal of physical) {
+    const row = cardTemplate.querySelector('.bfl-pathway-progress').cloneNode(true);
+    row.removeAttribute('data-mentoring-only');
+    const ring = row.querySelector('.bfl-progress-donut');
+    ring.setAttribute('aria-label', goal.name + ' completion');
+    const percent = goal.target > 0 ? Math.round(100 * goal.done / goal.target) : 0;
+    renderRing(ring, Math.max(0, Math.min(100, percent)));
+    row.querySelector('.bfl-progress-copy strong').textContent = goal.name;
+    row.querySelector('.bfl-progress-copy p').textContent = goal.done + ' of ' + goal.target + ' ' + goal.unit;
+    summary.append(row);
   }
 }
+
+function addTrainingProgress(card, child, selected) {
+  const heading = document.createElement('h3');
+  heading.className = 'h5 mt-4';
+  heading.textContent = 'Training progress';
+  const training = document.createElement('div');
+  const link = document.createElement('a');
+  link.className = 'bfl-section-link mt-3';
+  link.href = portalUrl('pages/progress-goals.html', child.id);
+  link.textContent = 'View training goals';
+  card.querySelector('.bfl-pathway-areas').before(heading, training, link);
+  if (selected) {
+    training.id = 'active-training-goals';
+    renderTrainingGoals(training, state.goals);
+  } else training.textContent = 'Loading training goals…';
+  return training;
+}
+
+if (isStudent && studentPathway && program !== 'Mentoring') addTrainingProgress(activeCard, enrollment, true);
 
 if (member && !isStudent && enrollment) {
   const siblingCards = [];
@@ -186,19 +208,7 @@ if (member && !isStudent && enrollment) {
     }
     let training;
     if (stage && child.program !== 'Mentoring') {
-      const heading = document.createElement('h3');
-      heading.className = 'h5 mt-4';
-      heading.textContent = 'Training progress';
-      training = document.createElement('div');
-      const link = document.createElement('a');
-      link.className = 'bfl-section-link';
-      link.href = portalUrl('pages/progress-goals.html', child.id);
-      link.textContent = 'View training goals';
-      card.append(heading, training, link);
-      if (selected) {
-        training.id = 'active-training-goals';
-        renderTrainingGoals(training, state.goals);
-      } else training.textContent = 'Loading training goals…';
+      training = addTrainingProgress(card, child, selected);
     }
     if (!selected && stage) siblingCards.push({child, card, training});
     fragment.append(card);
