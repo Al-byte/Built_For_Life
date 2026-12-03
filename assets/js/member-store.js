@@ -19,6 +19,17 @@ export let enrollment = null;
 export const students = [];
 export let enrollmentError = false;
 let blocked = false;
+let signingInToPortal = false;
+export async function signInToPortal(credentials) {
+  signingInToPortal = true;
+  try {
+    const { error } = await supabase.auth.signInWithPassword(credentials);
+    if (error) throw error;
+    location.replace(new URL('../../index.html', import.meta.url));
+  } finally {
+    signingInToPortal = false;
+  }
+}
 const badges = document.querySelectorAll('.bfl-avatar, .bfl-account-identity-badge');
 const badgeKey = 'bfl-member-badge';
 
@@ -97,7 +108,7 @@ try {
   supabase.auth.onAuthStateChange((_event, session) => {
     if ((session?.user.id || null) !== (member?.id || null)) {
       blocked = true;
-      location.reload();
+      if (!signingInToPortal || !session) location.reload();
     }
   });
   if (member) {

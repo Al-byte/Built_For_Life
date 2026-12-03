@@ -4,7 +4,7 @@
  */
 import { initializeNavigation } from '../navigation.js';
 import { studentPathway, hasEnrollment, enrollmentError } from '../student-pathway.js';
-import { readJson, writeJson, member, roles, memberName, program, students, enrollment, portalUrl, isStudent, accountLabel } from '../member-store.js';
+import { readJson, writeJson, member, roles, memberName, program, students, enrollment, portalUrl, isStudent, accountLabel, signInToPortal } from '../member-store.js';
 
 initializeNavigation('account');
 
@@ -210,11 +210,10 @@ async function initializeMemberAccount() {
     authStatus.textContent = 'Signing in…';
     try {
       const login = document.getElementById('bflEmail').value.trim().toLowerCase();
-      const { error } = await supabase.auth.signInWithPassword({
+      await signInToPortal({
         email: login.includes('@') ? login : login + '@students.bfl.invalid',
         password: document.getElementById('bflPassword').value
       });
-      if (error) throw error;
     } catch (error) {
       authStatus.textContent = error.code === 'invalid_credentials'
         ? 'Sign-in failed. Check your email or username and password.'
