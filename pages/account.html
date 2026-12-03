@@ -97,15 +97,16 @@
 <p class="bfl-account-side-copy" id="bflAuthStatus" role="status">Checking your session…</p>
 <form id="bflSignIn" hidden>
 <div class="row g-3">
-<div class="col-md-6"><label class="form-label" for="bflEmail">Email</label><input class="form-control" id="bflEmail" type="email" autocomplete="username" required></div>
+<div class="col-md-6"><label class="form-label" for="bflEmail">Parent email or student username</label><input class="form-control" id="bflEmail" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
 <div class="col-md-6"><label class="form-label" for="bflPassword">Password</label><input class="form-control" id="bflPassword" type="password" autocomplete="current-password" required></div>
 </div>
 <button class="bfl-account-switch mt-3" type="submit">Sign in</button>
 </form>
 <details id="bflRecovery" class="mt-3" hidden>
 <summary>Need to set or reset your password?</summary>
+<p class="mt-2">Students can ask their parent to reset their password under My account → Your children.</p>
 <form id="bflRecoveryForm" class="mt-3">
-<label class="form-label" for="bflRecoveryEmail">Member email</label>
+<label class="form-label" for="bflRecoveryEmail">Parent email</label>
 <input id="bflRecoveryEmail" class="form-control" type="email" autocomplete="email" required>
 <button class="bfl-account-switch mt-3" type="submit">Email me a password link</button>
 <p role="status" class="mt-2"></p>

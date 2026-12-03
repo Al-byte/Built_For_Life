@@ -4,7 +4,7 @@
  */
 import { initializeNavigation } from '../navigation.js';
 import { studentPathway, hasEnrollment, enrollmentError } from '../student-pathway.js';
-import { readJson, writeJson, member, roles, memberName, program, students, portalUrl } from '../member-store.js';
+import { readJson, writeJson, member, roles, memberName, program, students, enrollment, portalUrl, isStudent } from '../member-store.js';
 
 initializeNavigation('account');
 
@@ -17,8 +17,8 @@ async function initializeMemberAccount() {
   const enrollmentForm = document.getElementById('enrollment');
   const studentName = document.getElementById('studentName');
   const family = document.getElementById('familyStudents');
-  family.hidden = !students.length || enrollmentError;
-  for (const child of students) {
+  family.hidden = isStudent || !students.length || enrollmentError;
+  for (const child of isStudent ? [] : students) {
     const item = document.createElement('li');
     item.className = 'mb-3';
     const link = document.createElement('a');
@@ -53,11 +53,47 @@ async function initializeMemberAccount() {
       finally { save.disabled = false; }
     });
     details.append(summary, rename);
-    item.append(link, details);
+    const credentials = document.createElement('details');
+    const loginSummary = document.createElement('summary');
+    loginSummary.textContent = child.student_username ? 'Manage student login' : 'Create student login';
+    const form = document.createElement('form');
+    form.innerHTML = `<label class="d-block my-2">Student username
+      <input class="form-control" name="username" required pattern="[A-Za-z0-9_]{3,30}" maxlength="30" autocomplete="off" spellcheck="false">
+      <small>3–30 letters, numbers, or underscores.</small></label>
+      <label class="d-block my-2">New student password
+      <input class="form-control" type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+      <button class="bfl-account-outline">Save student login</button><p role="status"></p>`;
+    const username = form.elements.namedItem('username');
+    username.value = child.student_username || '';
+    username.readOnly = Boolean(child.student_username);
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const button = form.querySelector('button');
+      const status = form.querySelector('[role="status"]');
+      if (button.disabled) return;
+      button.disabled = true;
+      try {
+        const { error } = await supabase.functions.invoke('student-login', { body: {
+          studentId: child.id, username: username.value.trim().toLowerCase(), password: form.elements.password.value
+        } });
+        if (error) {
+          const response = await error.context?.json?.();
+          throw new Error(response?.message || 'Unable to save the student login.');
+        }
+        username.value = username.value.trim().toLowerCase();
+        username.readOnly = true;
+        form.elements.password.value = '';
+        loginSummary.textContent = 'Manage student login';
+        status.textContent = 'Login saved. Your student can now sign in with this username and password.';
+      } catch (error) { status.textContent = error.message || 'Unable to save. Please try again.'; }
+      finally { button.disabled = false; }
+    });
+    credentials.append(loginSummary, form);
+    item.append(link, details, credentials);
     document.getElementById('familyStudentList').append(item);
   }
-  document.getElementById('enrollmentReceipt').hidden = !(hasEnrollment && location.hash === '#enrollment-complete');
-  enrollmentForm.hidden = !member || hasEnrollment || enrollmentError;
+  document.getElementById('enrollmentReceipt').hidden = isStudent || !(hasEnrollment && location.hash === '#enrollment-complete');
+  enrollmentForm.hidden = isStudent || !member || hasEnrollment || enrollmentError;
   document.getElementById('addStudent').addEventListener('click', () => {
     enrollmentForm.hidden = false;
     studentName.focus();
@@ -108,8 +144,8 @@ async function initializeMemberAccount() {
     signInForm.hidden = Boolean(session);
     memberActions.hidden = !session;
     authStatus.textContent = session
-      ? `Signed in as ${session.user.email}.`
-      : 'Sign in with your member email and password.';
+      ? `Signed in as ${isStudent ? enrollment?.student_name || 'student' : session.user.email}.`
+      : 'Sign in with your parent email or student username and password.';
     if (session) signInForm.reset();
   });
 
@@ -155,14 +191,15 @@ async function initializeMemberAccount() {
     submit.disabled = true;
     authStatus.textContent = 'Signing in…';
     try {
+      const login = document.getElementById('bflEmail').value.trim().toLowerCase();
       const { error } = await supabase.auth.signInWithPassword({
-        email: document.getElementById('bflEmail').value.trim(),
+        email: login.includes('@') ? login : login + '@students.bfl.invalid',
         password: document.getElementById('bflPassword').value
       });
       if (error) throw error;
     } catch (error) {
       authStatus.textContent = error.code === 'invalid_credentials'
-        ? 'Sign-in failed. Check your email and password.'
+        ? 'Sign-in failed. Check your email or username and password.'
         : 'Unable to sign in. Please try again.';
     } finally {
       submit.disabled = false;

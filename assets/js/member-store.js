@@ -12,6 +12,7 @@ const sections = {
 };
 const cache = new Map();
 export let member = null;
+export let isStudent = false;
 export let profile = null;
 export let roles = [];
 export let enrollment = null;
@@ -27,11 +28,12 @@ export function portalUrl(path, studentId = enrollment?.id) {
   return url;
 }
 
-async function loadStudents(parentId) {
+async function loadStudents() {
   let cursor;
   do {
-    let query = supabase.from('student_pathways').select('id,student_name,pathway,program,created_at')
-      .eq('parent_id', parentId).order('id').limit(200);
+    let query = supabase.from('student_pathways').select('id,parent_id,student_name,student_username,pathway,program,created_at')
+      .order('id').limit(200);
+    query = isStudent ? query.eq('id', member.app_metadata.enrollment_id) : query.eq('parent_id', member.id);
     if (cursor) query = query.gt('id', cursor);
     const { data, error } = await query;
     if (error) throw error;
@@ -54,6 +56,7 @@ function showBadge(initials) {
 }
 
 export function memberName() {
+  if (isStudent) return enrollment?.student_name || '';
   const metadata = member?.user_metadata;
   return [profile?.display_name, metadata?.full_name, metadata?.name]
     .find(name => typeof name === 'string' && name.trim())?.trim() || '';
@@ -82,6 +85,7 @@ try {
   const { data, error } = await supabase.auth.getSession();
   if (error) throw error;
   member = data.session?.user || null;
+  isStudent = member?.app_metadata?.account_type === 'student';
   try {
     const cached = JSON.parse(sessionStorage.getItem(badgeKey));
     if (member && cached?.id === member.id && typeof cached.initials === 'string' && cached.initials) {
@@ -100,7 +104,7 @@ try {
     const [identity, assignments] = await Promise.all([
       supabase.from('profiles').select('display_name').eq('id', member.id).maybeSingle(),
       supabase.from('user_roles').select('role').eq('user_id', member.id),
-      loadStudents(member.id)
+      loadStudents()
     ]);
     profile = identity.data;
     const current = new URL(location.href);
@@ -116,7 +120,7 @@ try {
       }
       history.replaceState(history.state, '', portalUrl(current));
       const { data, error } = await supabase.from('member_records').select('section,value,version')
-        .eq('user_id', member.id).eq('student_id', enrollment.id);
+        .eq('user_id', enrollment.parent_id).eq('student_id', enrollment.id);
       if (error) throw error;
       for (const row of data) cache.set(row.section, row);
     }
@@ -159,12 +163,12 @@ export async function writeJson(key, value) {
   if (!enrollment) return false;
   const section = sections[key];
   const previous = cache.get(section);
-  const row = {user_id: member.id, student_id: enrollment.id, section, value: structuredClone(value), version: crypto.randomUUID()};
+  const row = {user_id: enrollment.parent_id, student_id: enrollment.id, section, value: structuredClone(value), version: crypto.randomUUID()};
   document.body.inert = true;
   try {
     const table = supabase.from('member_records');
     const request = previous
-      ? table.update({value: row.value, version: row.version}).eq('user_id', member.id).eq('student_id', enrollment.id).eq('section', section).eq('version', previous.version)
+      ? table.update({value: row.value, version: row.version}).eq('user_id', row.user_id).eq('student_id', enrollment.id).eq('section', section).eq('version', previous.version)
       : table.insert(row);
     const { error } = await request.select('version').single();
     if (error) throw error;

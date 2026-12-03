@@ -64,7 +64,7 @@ initializeNavigation('help-faqs');
     try {
       if (member) {
         if (!pending || pending.category !== entry.category || pending.message !== entry.message) {
-          pending = {id:crypto.randomUUID(), user_id:member.id, student_id:enrollment.id, category:entry.category, message:entry.message};
+          pending = {id:crypto.randomUUID(), user_id:enrollment.parent_id, student_id:enrollment.id, category:entry.category, message:entry.message};
         }
         const {error} = await supabase.from('member_feedback').insert(pending);
         saved = !error || error.code === '23505';

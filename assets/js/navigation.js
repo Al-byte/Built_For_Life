@@ -4,7 +4,7 @@
  * Each HTML page retains the same markup and breadcrumb; only the active
  * sidebar entry is selected here.
  */
-import { enrollment, students, portalUrl } from './member-store.js';
+import { enrollment, students, portalUrl, isStudent } from './member-store.js';
 
 const PAGE_LABELS = Object.freeze({
   dashboard: 'My dashboard',
@@ -41,7 +41,7 @@ export function initializeNavigation(page) {
         link.href = portalUrl(link.href);
       }
     }
-    if (sidebar && enrollment.program === 'Training') {
+    if (!isStudent && sidebar && enrollment.program === 'Training') {
       const mentoringStudent = students.find(child => child.pathway && ['Mentoring', 'Both'].includes(child.program));
       if (mentoringStudent) {
         for (const item of sidebar.querySelectorAll('li[data-mentoring-only]')) {
@@ -51,6 +51,8 @@ export function initializeNavigation(page) {
         }
       }
     }
+  }
+  if (enrollment && !isStudent) {
     const bar = document.createElement('div');
     bar.className = 'bfl-student-switcher';
     const label = document.createElement('label');
