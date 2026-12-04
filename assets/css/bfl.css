@@ -4623,6 +4623,20 @@ html[data-program="Pending"] [data-mentoring-only] { display: none !important; }
   border-bottom: 1px solid #e6e9df;
 }
 .bfl-student-switcher .form-select { width: auto; max-width: 100%; }
+.bfl-password-field { position: relative; }
+.bfl-password-field .form-control { padding-right: 3rem; }
+.bfl-password-field input::-ms-reveal { display: none; }
+.bfl-password-field button {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 2.75rem;
+  background: transparent;
+  color: var(--bfl-ink);
+  border: 0;
+  border-radius: .375rem;
+}
+.bfl-password-field button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+.bfl-password-hint:not([hidden]) { display: block; }
 .bfl-pathway-card + .bfl-pathway-card { margin-top: 1rem; }
 .bfl-pathway-card [hidden] { display: none !important; }
 .bfl-week-toggle {

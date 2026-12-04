@@ -12,6 +12,32 @@ const authStatus = document.getElementById('bflAuthStatus');
 const signInForm = document.getElementById('bflSignIn');
 const memberActions = document.getElementById('bflMemberActions');
 
+function addPasswordToggle(input) {
+  const wrapper = document.createElement('div');
+  wrapper.className = 'bfl-password-field';
+  input.replaceWith(wrapper);
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.setAttribute('aria-controls', input.id);
+  const icon = document.createElement('i');
+  icon.setAttribute('aria-hidden', 'true');
+  toggle.append(icon);
+  wrapper.append(input, toggle);
+
+  function setVisible(visible) {
+    input.type = visible ? 'text' : 'password';
+    toggle.title = visible ? 'Hide password' : 'Show password';
+    toggle.setAttribute('aria-label', toggle.title);
+    icon.className = visible ? 'bi bi-eye-slash' : 'bi bi-eye';
+  }
+  setVisible(false);
+  toggle.addEventListener('click', () => setVisible(input.type === 'password'));
+  input.form.addEventListener('reset', () => setVisible(false));
+  return () => setVisible(false);
+}
+
+document.querySelectorAll('input[type="password"]').forEach(addPasswordToggle);
+
 async function initializeMemberAccount() {
   const { supabase } = await import('../supabase-client.js');
   const enrollmentForm = document.getElementById('enrollment');
@@ -61,18 +87,19 @@ async function initializeMemberAccount() {
     form.innerHTML = `<label class="d-block my-2">Student username
       <input class="form-control" name="username" required pattern="[A-Za-z0-9_]{3,30}" maxlength="30" autocomplete="off" spellcheck="false">
       <small>3–30 letters, numbers, or underscores.</small></label>
-      <label class="d-block my-2">New student password
-      <input class="form-control" type="password" name="password" minlength="8" autocomplete="new-password">
-      <small hidden>Leave blank to keep the current password.</small></label>
-      <button class="bfl-account-outline">Save student login</button><p role="status"></p>`;
+      <label class="d-block mt-2" for="password-${child.id}">New student password</label>
+      <input class="form-control" id="password-${child.id}" type="password" name="password" minlength="8" autocomplete="new-password">
+      <small class="bfl-password-hint" hidden>Leave blank to keep the current password.</small>
+      <button type="submit" class="bfl-account-outline mt-2">Save student login</button><p role="status"></p>`;
     const username = form.elements.namedItem('username');
     const password = form.elements.password;
-    const button = form.querySelector('button');
+    const hidePassword = addPasswordToggle(password);
+    const button = form.querySelector('button[type="submit"]');
     function renderLoginForm() {
       const editing = Boolean(child.student_username);
       username.value = child.student_username || '';
       password.required = !editing;
-      password.nextElementSibling.hidden = !editing;
+      form.querySelector('.bfl-password-hint').hidden = !editing;
       loginSummary.textContent = editing ? 'Edit student login' : 'Create student login';
       button.textContent = editing ? 'Save changes' : 'Save student login';
     }
@@ -94,6 +121,7 @@ async function initializeMemberAccount() {
         }
         child.student_username = nextUsername;
         password.value = '';
+        hidePassword();
         renderLoginForm();
         status.textContent = created ? '' : 'Student login updated.';
         if (created) {
@@ -172,7 +200,7 @@ async function initializeMemberAccount() {
   function handlePasswordForm(form, action) {
     form.addEventListener('submit', async event => {
       event.preventDefault();
-      const button = form.querySelector('button');
+      const button = form.querySelector('button[type="submit"]');
       const status = form.querySelector('[role="status"]');
       if (button.disabled) return;
       button.disabled = true;
@@ -204,7 +232,7 @@ async function initializeMemberAccount() {
 
   signInForm.addEventListener('submit', async event => {
     event.preventDefault();
-    const submit = signInForm.querySelector('button');
+    const submit = signInForm.querySelector('button[type="submit"]');
     if (submit.disabled) return;
     submit.disabled = true;
     authStatus.textContent = 'Signing in…';
