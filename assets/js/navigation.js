@@ -18,6 +18,7 @@ const PAGE_LABELS = Object.freeze({
 });
 
 export function initializeNavigation(page) {
+  initializeScrollingHeader();
   initializeNotifications(page);
   const currentPage = PAGE_LABELS[page] || null;
   const sidebar = document.getElementById('bflSidebar');
@@ -58,6 +59,19 @@ export function initializeNavigation(page) {
     if (!event.target.closest('a[href]') || window.innerWidth >= 992) return;
     window.bootstrap?.Offcanvas?.getInstance(sidebar)?.hide();
   });
+}
+
+function initializeScrollingHeader() {
+  const header = document.querySelector('.bfl-topbar');
+  let anchor = window.scrollY;
+  window.addEventListener('scroll', () => {
+    const maxScroll = document.scrollingElement.scrollHeight - window.innerHeight;
+    const position = Math.max(0, Math.min(window.scrollY, maxScroll));
+    const distance = position - anchor;
+    if (position > 0 && Math.abs(distance) < 8) return;
+    header.classList.toggle('is-scrolled-away', position > 0 && distance > 0);
+    anchor = position;
+  }, { passive: true });
 }
 
 function appendStudentSwitcher(bar, page) {

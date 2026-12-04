@@ -196,6 +196,10 @@ a {
 }
 
 .bfl-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  transition: transform 220ms ease-in-out;
   background: #fff;
   height: 108px;
   border-bottom: 1px solid #e6e9df;
@@ -204,6 +208,16 @@ a {
   justify-content: space-between;
   padding: 0 51px;
   gap: 16px;
+}
+
+.bfl-topbar.is-scrolled-away:not(:has(:focus-visible)) {
+  transform: translateY(-100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bfl-topbar {
+    transition: none;
+  }
 }
 
 .bfl-breadcrumb {
