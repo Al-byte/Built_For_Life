@@ -51,7 +51,7 @@ export function initializeNavigation(page) {
     identity.textContent = accountLabel;
     bar.append(identity);
     if (isStudent && enrollment) bar.append(enrollment.student_name);
-    if (!isStudent && enrollment) appendStudentSwitcher(bar, page);
+    if (!isStudent && enrollment) appendStudentSwitcher(bar);
     document.querySelector('.bfl-topbar').after(bar);
   }
   if (!sidebar) return;
@@ -74,7 +74,7 @@ function initializeScrollingHeader() {
   }, { passive: true });
 }
 
-function appendStudentSwitcher(bar, page) {
+function appendStudentSwitcher(bar) {
     const label = document.createElement('label');
     label.htmlFor = 'activeStudent';
     label.textContent = 'Viewing student';
@@ -86,8 +86,9 @@ function appendStudentSwitcher(bar, page) {
     }
     select.value = enrollment.id;
     select.addEventListener('change', () => {
-      const destination = page === 'account' ? 'account.html' : new URL('../../index.html', import.meta.url);
-      location.assign(portalUrl(destination, select.value));
+      const destination = portalUrl(location.href, select.value);
+      destination.hash = '';
+      location.assign(destination);
     });
     bar.append(label, select);
 }
