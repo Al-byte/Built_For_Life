@@ -16,7 +16,7 @@ export function addTrainingPilot(container, child) {
     panel.textContent = 'Loading weekly training…';
     try {
       const { data, error } = await supabase.from('training_pilot_progress')
-        .select('week,opens_on,available,title,activity,required_sessions,logged_sessions')
+        .select('week,opens_on,available,title,activity,required_sessions,logged_sessions,session_notes')
         .eq('student_id', child.id).order('week');
       if (error || data.length !== 4) throw new Error();
       render(data, message);
@@ -97,6 +97,17 @@ export function addTrainingPilot(container, child) {
       const unit = week.required_sessions === 1 ? 'session' : 'sessions';
       count.textContent = `${week.logged_sessions} of ${week.required_sessions} ${unit} logged`;
       details.append(instruction, count);
+      if (week.session_notes.length) {
+        const notes = document.createElement('dl');
+        for (const session of week.session_notes) {
+          const label = document.createElement('dt');
+          label.textContent = 'Session ' + session.session_number;
+          const description = document.createElement('dd');
+          description.textContent = session.activity_note;
+          notes.append(label, description);
+        }
+        details.append(notes);
+      }
       if (isStudent && !done) addLogForm(details, week);
       panel.append(details);
       openLinkedWeek();
