@@ -4465,6 +4465,16 @@ body.bfl-page--progress .bfl-goal-fill {
 
 /* Shared navbar notification modal. */
 .bfl-notifications-modal .modal-dialog { max-width: 580px; }
+@media (max-width: 991.98px) {
+  /* Keep the page the same width when Bootstrap locks scrolling for a dialog. */
+  html {
+    scrollbar-width: none;
+  }
+
+  html::-webkit-scrollbar {
+    display: none;
+  }
+}
 .bfl-notifications-modal .modal-content { border: 1px solid #e1e4dc; border-radius: 18px; overflow: hidden; background: #fff; color: #30362e; font-family: "DM Sans", sans-serif; }
 .bfl-notifications-header { position: relative; padding: 24px 66px 19px 27px; border-bottom: 1px solid #f1f2ed; }
 .bfl-notifications-eyebrow { margin: 0 0 10px; color: #8a947d; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
