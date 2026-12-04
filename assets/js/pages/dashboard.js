@@ -30,7 +30,7 @@ if (member) {
   let progress = 'your progress';
   if (!isStudent && students.length === 1) progress = 'your child’s progress';
   if (!isStudent && students.length > 1) progress = 'your children’s progress';
-  const welcome = firstName ? `Welcome back, ${firstName}.` : 'Welcome back.';
+  const welcome = firstName ? `Welcome back, ${firstName}!` : 'Welcome back.';
   document.querySelector('.bfl-welcome').textContent = `${welcome} Here’s ${progress} for this week.`;
 }
 
