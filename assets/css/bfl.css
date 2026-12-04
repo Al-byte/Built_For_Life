@@ -1356,6 +1356,16 @@ a {
 
   .bfl-top-actions {
     gap: 27px;
+    flex-shrink: 0;
+  }
+
+  .bfl-topbar > .d-flex {
+    min-width: 0;
+  }
+
+  .bfl-current-page {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .bfl-private {
@@ -1400,6 +1410,11 @@ a {
     margin-bottom: 28px;
   }
 
+}
+@media (max-width: 575.98px) {
+  .bfl-topbar .bfl-private {
+    display: none;
+  }
 }
 @media (max-width: 420px) {
   .bfl-topbar {
