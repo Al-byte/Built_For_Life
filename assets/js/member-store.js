@@ -11,6 +11,68 @@ const sections = {
   'lesson2': 'lesson2'
 };
 const cache = new Map();
+let weeklyTotals = [];
+
+async function loadWeeklyTotals(ids) {
+  const {data, error} = await supabase.from('current_week_goal_progress')
+    .select('student_id,goal_id,unit,done,logged_today').in('student_id', ids);
+  if (error) throw error;
+  return data;
+}
+
+function applyWeeklyTotals(goals, id, totals) {
+  for (const goal of goals) {
+    const row = totals.find(r => r.student_id === id && r.goal_id === goal.id && r.unit === goal.unit);
+    goal.done = Math.min(row?.done || 0, goal.target);
+    goal.loggedToday = Boolean(row?.logged_today);
+  }
+}
+
+// Refresh an open portal at a calendar boundary without disturbing form inputs.
+export function watchGoalCalendar(groups, render) {
+  if (!member || !enrollment) return;
+  const format = new Intl.DateTimeFormat('en-US', {timeZone: 'America/New_York', dateStyle: 'short'});
+  let day = format.format(new Date());
+  let refreshing = false;
+  async function refresh() {
+    const current = format.format(new Date());
+    if (day === current || refreshing || document.hidden || blocked) return;
+    refreshing = true;
+    try {
+      const ids = [...groups.keys()];
+      for (let i = 0; i < ids.length; i += 50) {
+        const batch = ids.slice(i, i + 50);
+        const totals = await loadWeeklyTotals(batch);
+        for (const id of batch) applyWeeklyTotals(groups.get(id)(), id, totals);
+        if (batch.includes(enrollment.id)) weeklyTotals = totals.filter(r => r.student_id === enrollment.id);
+      }
+      render();
+      day = current;
+    } catch { warn('Weekly progress could not be refreshed. Reload to see the current totals.'); }
+    finally { refreshing = false; }
+  }
+  window.setInterval(refresh, 30000);
+  document.addEventListener('visibilitychange', refresh);
+}
+
+export async function logGoalProgress(goal) {
+  if (!member || !enrollment || blocked) return false;
+  document.body.inert = true;
+  try {
+    const {data, error} = await supabase.rpc('log_goal_progress', {
+      p_student: enrollment.id, p_goal: goal.id, p_unit: goal.unit, p_request: crypto.randomUUID()
+    }).single();
+    if (error) throw error;
+    weeklyTotals = weeklyTotals.filter(r => r.goal_id !== goal.id || r.unit !== goal.unit);
+    weeklyTotals.push({...data, student_id: enrollment.id, goal_id: goal.id, unit: goal.unit});
+    applyWeeklyTotals([goal], enrollment.id, weeklyTotals);
+    return true;
+  } catch {
+    blocked = true;
+    warn('Progress could not be confirmed. Refresh before trying again.');
+    return false;
+  } finally { document.body.inert = false; }
+}
 export let member = null;
 export let isStudent = false;
 export let profile = null;
@@ -134,6 +196,7 @@ try {
         .eq('user_id', enrollment.parent_id).eq('student_id', enrollment.id);
       if (error) throw error;
       for (const row of data) cache.set(row.section, row);
+      if (cache.has('progress')) weeklyTotals = await loadWeeklyTotals([enrollment.id]);
     }
     if (!enrollment && !enrollmentError && !document.body.classList.contains('bfl-page--account')) {
       blocked = true;
@@ -163,7 +226,9 @@ window.addEventListener('pageshow', event => { if (event.persisted) location.rel
 export function readJson(key, fallback = null) {
   if (blocked) return structuredClone(fallback);
   if (!member) return demo.readJson(key, fallback);
-  return structuredClone(cache.get(sections[key])?.value ?? fallback);
+  const value = structuredClone(cache.get(sections[key])?.value ?? fallback);
+  if (sections[key] === 'progress' && value?.goals) applyWeeklyTotals(value.goals, enrollment.id, weeklyTotals);
+  return value;
 }
 
 export async function writeJson(key, value) {
@@ -173,6 +238,12 @@ export async function writeJson(key, value) {
   const section = sections[key];
   const previous = cache.get(section);
   const row = {user_id: enrollment.parent_id, student_id: enrollment.id, section, value: structuredClone(value), version: crypto.randomUUID()};
+  if (section === 'progress') {
+    for (const goal of row.value.goals) {
+      delete goal.loggedToday;
+      delete goal.done;
+    }
+  }
   document.body.inert = true;
   try {
     const table = supabase.from('member_records');
@@ -207,8 +278,12 @@ export async function familyPathwayProgress(children) {
       .select('student_id,section,goals:value->goals,byPathway:value->byPathway,completed:value->completed')
       .eq('user_id', member.id).in('student_id', [...pathways.keys()]).in('section', ['lesson1', 'lesson2', 'progress']);
     if (error) throw error;
+    const totals = await loadWeeklyTotals([...pathways.keys()]);
     for (const row of data) {
-      if (row.section === 'progress') goals.set(row.student_id, row.goals || []);
+      if (row.section === 'progress') {
+        applyWeeklyTotals(row.goals || [], row.student_id, totals);
+        goals.set(row.student_id, row.goals || []);
+      }
       else completed.set(row.student_id + ':' + row.section, Boolean(pathwayLesson(row, pathways.get(row.student_id))?.completed));
     }
   }

@@ -1,6 +1,6 @@
 import { bflCurriculumStages, bflMonthOneLessons } from '../curriculum-content.js';
 import { studentPathway, showCurriculum, includesGoal, configureGoalForm } from '../student-pathway.js';
-import { member, memberName, program, lesson, saveLesson, readJson, writeJson, portalUrl, enrollment, students, isStudent, familyPathwayProgress } from '../member-store.js';
+import { member, memberName, program, lesson, saveLesson, readJson, writeJson, portalUrl, enrollment, students, isStudent, familyPathwayProgress, logGoalProgress, watchGoalCalendar } from '../member-store.js';
 import { defaultProgressState, emptyProgressState } from '../progress-defaults.js';
 import { escapeHtml } from '../common.js';
 import { initializeNavigation } from '../navigation.js';
@@ -40,7 +40,11 @@ function renderGoals() {
   list.innerHTML = state.goals.map((goal, index) => {
     if (!includesGoal(goal.category)) return '';
     const done = Number(goal.done), target = Number(goal.target);
-    return `<div class="bfl-goal-row"><input class="bfl-goal-check" id="dashboard-goal-${index}" data-index="${index}" type="checkbox" ${done >= target ? 'checked' : ''}>
+    const dailyLogged = goal.unit === 'days' && goal.loggedToday;
+    const control = member
+      ? `<button type="button" id="dashboard-goal-${index}" data-index="${index}" aria-label="Log progress for ${escapeHtml(goal.name)}" class="btn btn-outline-secondary btn-sm" ${done >= target || dailyLogged ? 'disabled' : ''}>${done >= target ? '✓' : dailyLogged ? 'Logged today' : '+1'}</button>`
+      : `<input class="bfl-goal-check" id="dashboard-goal-${index}" data-index="${index}" type="checkbox" ${done >= target ? 'checked' : ''}>`;
+    return `<div class="bfl-goal-row">${control}
       <div class="bfl-goal-info"><div class="bfl-goal-heading"><label class="bfl-goal-name" for="dashboard-goal-${index}">${escapeHtml(goal.name)}</label>
       <span class="bfl-goal-count">${done} / ${target} ${escapeHtml(goal.unit)}</span></div>
       <div class="bfl-goal-track" role="progressbar" aria-label="${escapeHtml(goal.name)}" aria-valuenow="${done}" aria-valuemin="0" aria-valuemax="${target}">
@@ -49,6 +53,13 @@ function renderGoals() {
   const visibleGoals = state.goals.filter(goal => includesGoal(goal.category));
   stats[1].textContent = visibleGoals.filter(goal => goal.done >= goal.target).length + ' / ' + visibleGoals.length;
 }
+list.addEventListener('click', async event => {
+  const button = event.target.closest('button[data-index]');
+  if (!button || button.disabled) return;
+  button.disabled = true;
+  await logGoalProgress(state.goals[Number(button.dataset.index)]);
+  renderGoals();
+});
 list.addEventListener('change', async event => {
   const goal = state.goals[Number(event.target.dataset.index)];
   if (!goal) return;
@@ -205,6 +216,9 @@ function addTrainingProgress(card, child, selected) {
 
 if (isStudent && studentPathway && program !== 'Mentoring') addTrainingProgress(activeCard, enrollment, true);
 
+const calendarGoals = new Map();
+const siblingTraining = new Map();
+if (enrollment) calendarGoals.set(enrollment.id, () => state.goals);
 if (member && !isStudent && enrollment) {
   const siblingCards = [];
   const fragment = document.createDocumentFragment();
@@ -240,7 +254,12 @@ if (member && !isStudent && enrollment) {
   try {
     const {completed, goals} = await familyPathwayProgress(siblingCards.map(entry => entry.child));
     for (const {child, card, training} of siblingCards) {
-      if (training) renderTrainingGoals(training, goals.get(child.id) || []);
+      if (training) {
+        const childGoals = goals.get(child.id) || [];
+        renderTrainingGoals(training, childGoals);
+        calendarGoals.set(child.id, () => childGoals);
+        siblingTraining.set(training, childGoals);
+      }
       if (child.program === 'Training') continue;
       renderCompletion(card, [1, 2].map(week => completed.get(child.id + ':lesson' + week)));
       card.querySelector('.bfl-pathway-progress').hidden = false;
@@ -255,3 +274,7 @@ if (member && !isStudent && enrollment) {
     }
   }
 }
+watchGoalCalendar(calendarGoals, () => {
+  renderGoals();
+  for (const [panel, goals] of siblingTraining) renderTrainingGoals(panel, goals);
+});

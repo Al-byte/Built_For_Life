@@ -35,6 +35,18 @@ const pillarExamples = {
 };
 
 export function configureGoalForm(select, nameInput) {
+  if (member) {
+    const form = select.form;
+    const unit = form.querySelector('select[id$="Unit"]');
+    const target = form.querySelector('input[id$="Target"]');
+    function updateWeeklyLimit() {
+      target.max = unit.value === 'days' ? 7 : 20;
+      target.labels[0].textContent = `Weekly target (1–${target.max})`;
+    }
+    unit.addEventListener('change', updateWeeklyLimit);
+    select.closest('.modal').addEventListener('show.bs.modal', updateWeeklyLimit);
+    updateWeeklyLimit();
+  }
   for (const option of [...select.options]) {
     if (!includesGoal(option.value)) option.remove();
   }
