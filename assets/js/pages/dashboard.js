@@ -1,6 +1,6 @@
 import { bflCurriculumStages, bflMonthOneLessons } from '../curriculum-content.js';
 import { studentPathway, showCurriculum, includesGoal, configureGoalForm } from '../student-pathway.js';
-import { member, program, lesson, saveLesson, readJson, writeJson, portalUrl, enrollment, students, isStudent, familyPathwayProgress } from '../member-store.js';
+import { member, memberName, program, lesson, saveLesson, readJson, writeJson, portalUrl, enrollment, students, isStudent, familyPathwayProgress } from '../member-store.js';
 import { defaultProgressState, emptyProgressState } from '../progress-defaults.js';
 import { escapeHtml } from '../common.js';
 import { initializeNavigation } from '../navigation.js';
@@ -25,7 +25,14 @@ document.querySelector('.bfl-pathway-subtitle').textContent = 'Ages ' + pathway;
 document.getElementById('pathwayHeading').textContent = bflCurriculumStages[pathway]?.title;
 stats[3].textContent = pathway;
 stats[2].textContent = state.checkin.savedAt ? '1 logged' : '0 logged';
-if (member) document.querySelector('.bfl-welcome').textContent = 'Welcome back. Here’s your progress this week.';
+if (member) {
+  const firstName = memberName().trim().split(/\s+/u)[0];
+  let progress = 'your progress';
+  if (!isStudent && students.length === 1) progress = 'your child’s progress';
+  if (!isStudent && students.length > 1) progress = 'your children’s progress';
+  const welcome = firstName ? `Welcome back, ${firstName}.` : 'Welcome back.';
+  document.querySelector('.bfl-welcome').textContent = `${welcome} Here’s ${progress} for this week.`;
+}
 
 function renderGoals() {
   const training = document.getElementById('active-training-goals');
