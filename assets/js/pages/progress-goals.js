@@ -6,7 +6,7 @@ import { includesGoal, configureGoalForm } from '../student-pathway.js';
 import { emptyProgressState, defaultProgressState as defaults } from '../progress-defaults.js';
 import { initializeNavigation } from '../navigation.js';
 import { byId as el, escapeHtml, cloneData as clone, clampNumber as number, showToast } from '../common.js';
-import { readJson, writeJson, member, enrollment, logGoalProgress, watchGoalCalendar } from '../member-store.js';
+import { readJson, writeJson, saveProgressItem, member, enrollment, logGoalProgress, watchGoalCalendar } from '../member-store.js';
 
 initializeNavigation('progress-goals');
 if (member) {
@@ -108,10 +108,7 @@ const toast = message => showToast(el('bflToast'), { messageElement: el('bflToas
       category:el('bflGoalCategory').value,description:el('bflGoalDescription').value.trim()||'A small action, practiced consistently.',
       done:Math.min(done,target),target,unit:el('bflGoalUnit').value.trim()};
     if(!item.name||!item.unit){e.target.reportValidity();return;}
-    const index=state.goals.findIndex(g=>g.id===editing);
-    if(index>=0)state.goals[index]=item;else state.goals.push(item);
-    if (!await persist()) return;
-    if (member) state.goals = readJson(KEY).goals;
+    if (!await saveProgressItem(state, 'goal', item)) return;
     renderGoals();goalModal.hide();toast('Goal saved.');
   });
   document.querySelectorAll('[data-mood]').forEach(button=>button.addEventListener('click',()=>{
@@ -119,9 +116,9 @@ const toast = message => showToast(el('bflToast'), { messageElement: el('bflToas
     document.querySelectorAll('[data-mood]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
   }));
   el('bflSaveCheckin').addEventListener('click',async ()=>{
-    state.checkin.notes=el('bflCheckinNotes').value.trim();
-    state.checkin.savedAt=new Date().toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});
-    if (!await persist()) return;renderCheckin();toast('Check-in saved.');
+    const checkin = {...state.checkin, notes: el('bflCheckinNotes').value.trim(),
+      savedAt: new Date().toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})};
+    if (!await saveProgressItem(state, 'checkin', checkin)) return;renderCheckin();toast('Check-in saved.');
   });
   el('bflUpdateGrades').addEventListener('click',()=>{
     el('bflGradeMath').value=state.grades.math;
@@ -130,8 +127,8 @@ const toast = message => showToast(el('bflToast'), { messageElement: el('bflToas
     gradeModal.show();
   });
   el('bflGradeForm').addEventListener('submit',async e=>{
-    e.preventDefault();state.grades={math:number(el('bflGradeMath').value,0,100),language:number(el('bflGradeLanguage').value,0,100),science:number(el('bflGradeScience').value,0,100)};
-    if (!await persist()) return;renderGrades();gradeModal.hide();toast('Grades updated.');
+    e.preventDefault();const grades={math:number(el('bflGradeMath').value,0,100),language:number(el('bflGradeLanguage').value,0,100),science:number(el('bflGradeScience').value,0,100)};
+    if (!await saveProgressItem(state, 'grades', grades)) return;renderGrades();gradeModal.hide();toast('Grades updated.');
   });
   renderGoals();renderGrades();renderCheckin();
   if (enrollment) watchGoalCalendar(new Map([[enrollment.id, () => state.goals]]), renderGoals);

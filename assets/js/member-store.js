@@ -1,5 +1,6 @@
 import { supabase } from './supabase-client.js';
 import * as demo from './storage.js';
+import { emptyProgressState } from './progress-defaults.js';
 
 const sections = {
   'bfl-account-demo-v1': 'pathway',
@@ -231,6 +232,62 @@ export function readJson(key, fallback = null) {
   return value;
 }
 
+function mergeProgressItem(state, part, value) {
+  if (part !== 'goal') {
+    state[part] = structuredClone(value);
+    return;
+  }
+  const index = state.goals.findIndex(goal => goal.id === value.id);
+  if (index < 0) state.goals.push(structuredClone(value));
+  else state.goals[index] = structuredClone(value);
+}
+
+function goalDefinition(goal) {
+  const {done, loggedToday, ...definition} = goal;
+  return definition;
+}
+
+export async function saveProgressItem(state, part, value) {
+  if (blocked) return false;
+  if (!member) {
+    const next = structuredClone(state);
+    mergeProgressItem(next, part, value);
+    if (!demo.writeJson('bfl-progress-goals-prototype-v1', next)) return false;
+    mergeProgressItem(state, part, value);
+    return true;
+  }
+  if (!enrollment) return false;
+  const snapshot = cache.get('progress')?.value ?? structuredClone(emptyProgressState);
+  const previous = part === 'goal' ? snapshot.goals.find(goal => goal.id === value.id) : snapshot[part];
+  const submitted = part === 'goal' ? goalDefinition(value) : value;
+  document.body.inert = true;
+  try {
+    const {error} = await supabase.rpc('save_progress_item', {
+      p_student: enrollment.id, p_part: part,
+      p_expected: part === 'goal' && previous ? goalDefinition(previous) : previous ?? null,
+      p_value: submitted
+    });
+    if (error?.message === 'progress_item_changed') {
+      warn('This item changed in another session. Refresh before editing it again.');
+      return false;
+    }
+    if (error?.message === 'Goal limit reached') {
+      warn('This student already has 15 goals. Refresh to see the latest list.');
+      return false;
+    }
+    if (error) throw error;
+    mergeProgressItem(snapshot, part, submitted);
+    cache.set('progress', {value: snapshot});
+    mergeProgressItem(state, part, submitted);
+    if (part === 'goal') applyWeeklyTotals(state.goals, enrollment.id, weeklyTotals);
+    return true;
+  } catch {
+    blocked = true;
+    warn('Save could not be confirmed. Copy any unsaved text, then reload to see the latest changes.');
+    return false;
+  } finally { document.body.inert = false; }
+}
+
 export async function writeJson(key, value) {
   if (blocked) return false;
   if (!member) return demo.writeJson(key, value);
@@ -238,12 +295,7 @@ export async function writeJson(key, value) {
   const section = sections[key];
   const previous = cache.get(section);
   const row = {user_id: enrollment.parent_id, student_id: enrollment.id, section, value: structuredClone(value), version: crypto.randomUUID()};
-  if (section === 'progress') {
-    for (const goal of row.value.goals) {
-      delete goal.loggedToday;
-      delete goal.done;
-    }
-  }
+  if (section === 'progress') throw new Error('Use saveProgressItem for signed-in progress edits.');
   document.body.inert = true;
   try {
     const table = supabase.from('member_records');

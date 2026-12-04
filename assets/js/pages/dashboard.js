@@ -1,6 +1,6 @@
 import { bflCurriculumStages, bflMonthOneLessons } from '../curriculum-content.js';
 import { studentPathway, showCurriculum, includesGoal, configureGoalForm } from '../student-pathway.js';
-import { member, memberName, program, lesson, saveLesson, readJson, writeJson, portalUrl, enrollment, students, isStudent, familyPathwayProgress, logGoalProgress, watchGoalCalendar } from '../member-store.js';
+import { member, memberName, program, lesson, saveLesson, readJson, writeJson, saveProgressItem, portalUrl, enrollment, students, isStudent, familyPathwayProgress, logGoalProgress, watchGoalCalendar } from '../member-store.js';
 import { defaultProgressState, emptyProgressState } from '../progress-defaults.js';
 import { escapeHtml } from '../common.js';
 import { initializeNavigation } from '../navigation.js';
@@ -76,10 +76,10 @@ newGoalForm.addEventListener('submit', async event => {
   if (state.goals.length >= 15) { window.alert('You can track up to 15 goals.'); return; }
   const name = document.getElementById('bflNewGoalName').value.trim();
   if (!name) return;
-  state.goals.push({id:crypto.randomUUID(), name, target:Number(document.getElementById('bflNewGoalTarget').value),
+  const goal = {id:crypto.randomUUID(), name, target:Number(document.getElementById('bflNewGoalTarget').value),
     unit:document.getElementById('bflNewGoalUnit').value, category:document.getElementById('bflNewGoalCategory').value,
-    done:0, description:''});
-  if (!await writeJson(key, state)) { state.goals.pop(); return; }
+    done:0, description:''};
+  if (!await saveProgressItem(state, 'goal', goal)) return;
   renderGoals();
   newGoalForm.reset();
   bootstrap.Modal.getOrCreateInstance(document.getElementById('bflAddGoalModal')).hide();

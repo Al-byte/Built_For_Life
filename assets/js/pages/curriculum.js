@@ -6,7 +6,7 @@ import { bflCurriculumStages, bflMonthOneLessons } from '../curriculum-content.j
  */
 import { emptyProgressState, defaultProgressState } from '../progress-defaults.js';
 import { initializeNavigation } from '../navigation.js';
-import { readJson, writeJson, member, program } from '../member-store.js';
+import { readJson, writeJson, saveProgressItem, member, program } from '../member-store.js';
 
 initializeNavigation('curriculum');
 
@@ -169,13 +169,13 @@ document.getElementById('bflRelatedGoalForm').addEventListener('submit', async e
     status.textContent = 'You can track up to 15 goals.';
     return;
   }
-  state.goals.push({
+  const goal = {
     id: 'goal-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,7),
     name, category: document.getElementById('bflRelatedGoalCategory').value,
     target, unit: document.getElementById('bflRelatedGoalUnit').value, done: 0,
     description: 'Related lesson: ' + document.getElementById('bflTrainingTitle').textContent
-  });
-  if (!await writeJson(key, state)) {
+  };
+  if (!await saveProgressItem(state, 'goal', goal)) {
     status.textContent = 'Your goal could not be saved. Please try again.';
     return;
   }
