@@ -1,0 +1,236 @@
+/* Navigation drawer used by the public site and the member portal. */
+
+.bfl-sidebar {
+  --bs-offcanvas-width: 260px;
+  background: var(--bfl-dark) !important;
+  color: #f7f8f4;
+  border: 0 !important;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+.bfl-sidebar .offcanvas-body {
+  display: block;
+  padding: 0;
+  overflow-y: auto;
+}
+
+.bfl-sidebar .bfl-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 30px 20px 0;
+  color: white;
+  width: max-content;
+  text-decoration: none;
+}
+
+.bfl-sidebar .bfl-brand:hover, .bfl-sidebar .bfl-brand:focus {
+  color: white;
+}
+
+.bfl-sidebar .bfl-brand-mark {
+  width: 42px;
+  height: 50px;
+  flex: 0 0 auto;
+}
+
+.bfl-sidebar .bfl-brand-name {
+  display: block;
+  font: 800 22px/1 "Barlow Condensed", Impact, sans-serif;
+  white-space: nowrap;
+  letter-spacing: -.2px;
+}
+
+.bfl-sidebar .bfl-brand-caption {
+  display: block;
+  margin-top: 6px;
+  color: #b3b9ae;
+  font-size: 6px;
+  letter-spacing: 1.15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.bfl-sidebar-heading {
+  margin: 0 14px 12px;
+  color: #858e80;
+  text-transform: uppercase;
+  font-family: inherit;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  line-height: 1.2;
+}
+
+.bfl-sidebar-nav {
+  padding: 0 11px;
+  margin-top: 46px;
+}
+
+.bfl-nav-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.bfl-nav-link {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 47px;
+  padding: 0 14px;
+  border-radius: 9px;
+  color: #aab0a5;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 13px;
+  transition: background-color .15s, color .15s;
+}
+
+.bfl-nav-link i {
+  width: 18px;
+  font-size: 17px;
+  text-align: center;
+  line-height: 1;
+}
+
+.bfl-nav-link:hover, .bfl-nav-link:focus-visible {
+  color: white;
+  background: #2a3029;
+}
+
+.bfl-nav-link.active, .bfl-nav-link.active:hover, .bfl-nav-link.active:focus-visible {
+  color: #1a211a;
+  background: var(--bfl-yellow);
+}
+
+.bfl-unread {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--bfl-yellow);
+  margin-left: auto;
+}
+
+.bfl-sidebar-group + .bfl-sidebar-group {
+  margin-top: 22px;
+}
+
+.bfl-sidebar-footer {
+  margin: 30px 20px 18px;
+  padding-top: 24px;
+  border-top: 1px solid #343b32;
+}
+
+.bfl-sidebar-footer i {
+  color: var(--bfl-yellow);
+  font-size: 27px;
+}
+
+.bfl-sidebar-footer p {
+  color: #b9c0b4;
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 14px 0 0;
+}
+
+.bfl-mobile-close {
+  position: absolute;
+  top: 13px;
+  right: 12px;
+  border: 0;
+  background: transparent;
+  color: #969e93;
+  padding: 3px 6px;
+  line-height: 1;
+  font-size: 19px;
+  z-index: 2;
+}
+
+.bfl-mobile-close:hover {
+  color: white;
+}
+
+.bfl-menu-button {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: #718066;
+  font-size: 28px;
+  line-height: 1;
+}
+
+@media (min-width: 992px) {
+  .bfl-sidebar.offcanvas-lg {
+    position: fixed !important;
+    z-index: 1030;
+    width: var(--bfl-sidebar-width) !important;
+    height: 100vh !important;
+    top: 0;
+    left: 0;
+    display: block !important;
+  }
+
+  .bfl-sidebar.offcanvas-lg .offcanvas-body {
+    height: 100%;
+  }
+
+  .bfl-sidebar.offcanvas-lg .bfl-brand {
+    margin: 46px 38px 0;
+    gap: 12px;
+  }
+
+  .bfl-sidebar.offcanvas-lg .bfl-brand-mark {
+    width: 56px;
+    height: 66px;
+  }
+
+  .bfl-sidebar.offcanvas-lg .bfl-brand-name {
+    font-size: 28px;
+  }
+
+  .bfl-sidebar.offcanvas-lg .bfl-brand-caption {
+    margin-top: 9px;
+    font-size: 9px;
+    letter-spacing: 1.75px;
+  }
+
+  .bfl-sidebar.offcanvas-lg .bfl-sidebar-nav {
+    margin-top: 60px;
+    padding: 0 27px;
+  }
+
+  .bfl-sidebar.offcanvas-lg .bfl-sidebar-heading {
+    margin: 0 0 14px;
+    font-size: 11px;
+    letter-spacing: 2.5px;
+  }
+
+  .bfl-sidebar.offcanvas-lg .bfl-nav-link {
+    min-height: 61px;
+    border-radius: 11px;
+    font-size: 16px;
+    gap: 17px;
+    padding: 0 18px;
+  }
+
+  .bfl-sidebar.offcanvas-lg .bfl-nav-link i {
+    width: 25px;
+    font-size: 21px;
+  }
+
+  .bfl-sidebar.offcanvas-lg .bfl-sidebar-group + .bfl-sidebar-group {
+    margin-top: 31px;
+  }
+
+  .bfl-sidebar.offcanvas-lg .bfl-sidebar-footer {
+    margin: 42px 40px 24px;
+    padding-top: 32px;
+  }
+
+  .bfl-sidebar.offcanvas-lg .bfl-sidebar-footer p {
+    font-size: 15px;
+  }
+}
