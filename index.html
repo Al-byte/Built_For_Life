@@ -127,7 +127,7 @@ function connectPublicForm(form, messages) {
 
     const fields = new FormData(form);
     // Netlify injects this field when it registers the deployed HTML form.
-    if (fields.get('form-name') !== form.name) {
+    if (fields.get('form-name') !== form.getAttribute('name')) {
       showStatus(messages.unavailable, 'danger');
       return;
     }
