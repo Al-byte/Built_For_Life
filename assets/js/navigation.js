@@ -8,22 +8,11 @@ import { enrollment, students, portalUrl, isStudent, accountLabel } from './memb
 import { connectNextSteps } from './next-steps.js';
 import { supabase } from './supabase-client.js';
 
-const PAGE_LABELS = Object.freeze({
-  dashboard: 'My dashboard',
-  curriculum: 'Our curriculum',
-  'weekly-playbook': 'Weekly playbook',
-  'progress-goals': 'Progress & goals',
-  huddle: 'The huddle',
-  'plans-membership': 'Plans & membership',
-  'help-faqs': 'Help & FAQs'
-});
-
 export function initializeNavigation(page) {
   initializeScrollingHeader();
   initializeNotifications(page);
-  const currentPage = PAGE_LABELS[page] || null;
   const sidebar = document.getElementById('bflSidebar');
-  const huddleLink = sidebar?.querySelector('[data-page="The huddle"]');
+  const huddleLink = sidebar?.querySelector('[data-page="huddle"]');
   if (huddleLink) {
     const dot = huddleLink.querySelector('.bfl-unread') || document.createElement('span');
     dot.className = 'bfl-unread';
@@ -46,7 +35,7 @@ export function initializeNavigation(page) {
     }
   }
   for (const link of document.querySelectorAll('.bfl-nav-link')) {
-    const active = currentPage !== null && link.dataset.page === currentPage;
+    const active = link.dataset.page === page;
     link.classList.toggle('active', active);
     if (active) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
