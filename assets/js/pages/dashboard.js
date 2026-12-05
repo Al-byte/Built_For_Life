@@ -40,6 +40,12 @@ document.querySelector('.bfl-pathway-subtitle').textContent = 'Ages ' + pathway;
 document.getElementById('pathwayHeading').textContent = bflCurriculumStages[pathway]?.title;
 stats[3].textContent = pathway;
 stats[2].textContent = state.checkin.savedAt ? '1 logged' : '0 logged';
+if (member && enrollment) {
+  import('../supabase-client.js').then(async ({supabase}) => {
+    const {count,error} = await supabase.from('daily_checkins').select('student_id',{count:'exact',head:true}).eq('student_id',enrollment.id);
+    stats[2].textContent = error ? 'Unavailable' : count + ' logged';
+  });
+}
 if (member) {
   const firstName = memberName().trim().split(/\s+/u)[0];
   let progress = 'your progress';

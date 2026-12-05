@@ -3,6 +3,7 @@ import { supabase } from './supabase-client.js';
 export function initializePortalAdmin() {
   document.getElementById('staffTools').hidden = false;
   initializeEnrollmentCorrection();
+  const refreshMessages = initializeCoachMessageEditor();
   const publisher = document.getElementById('coachPublisher');
   const receipt = publisher.querySelector('[role=status]');
   let submission;
@@ -25,6 +26,7 @@ export function initializePortalAdmin() {
       submission = null;
       publisher.reset();
       receipt.textContent = 'Coach message published.';
+      refreshMessages();
     } catch {
       receipt.textContent = 'Publication could not be confirmed. Try again.';
     } finally { button.disabled = false; }
@@ -99,6 +101,68 @@ export function initializePortalAdmin() {
   inbox.addEventListener('toggle', () => { if (inbox.open) load(true); });
   filter.onchange = () => load(true);
   more.onclick = () => load(false);
+}
+
+function initializeCoachMessageEditor() {
+  const panel = document.getElementById('coachMessages');
+  const form = panel.querySelector('form');
+  const select = form.elements.publication;
+  const status = panel.querySelector('[role=status]');
+  const more = panel.querySelector('[data-more]');
+  const kinds = {note:'Dashboard note', announcements:'Announcement', 'weekly-challenge':'Weekly challenge'};
+  let rows = [], request = 0;
+  function showSelection() {
+    const row = rows[select.selectedIndex];
+    form.elements.title.value = row.title;
+    form.elements.body.value = row.body;
+  }
+  async function load(reset, notice = '') {
+    const version = ++request;
+    if (reset) { rows = []; select.replaceChildren(); form.hidden = true; }
+    more.disabled = true;
+    let query = supabase.from('coach_publications').select('id,kind,title,body,revision,published_at')
+      .eq('withdrawn',false).order('published_at',{ascending:false}).order('id',{ascending:false}).limit(21);
+    const last = rows.at(-1);
+    if (last) query = query.or('published_at.lt.' + last.published_at +
+      ',and(published_at.eq.' + last.published_at + ',id.lt.' + last.id + ')');
+    const {data,error} = await query;
+    if (version !== request) return;
+    more.disabled = false;
+    if (error) { more.hidden = false; status.textContent = 'Messages could not be loaded. Try again.'; return; }
+    for (const row of data.slice(0,20)) {
+      rows.push(row);
+      select.add(new Option(kinds[row.kind] + ' · ' + row.title,row.id));
+    }
+    more.hidden = data.length <= 20;
+    form.hidden = !rows.length;
+    if (!last && rows.length) showSelection();
+    status.textContent = notice || (rows.length ? '' : 'No published messages.');
+  }
+  async function save(withdraw) {
+    const row = rows[select.selectedIndex];
+    if (!row) return;
+    if (withdraw) {
+      const detail = row.kind === 'note' ? '' : ' This also removes its Huddle thread and replies.';
+      if (!confirm('Withdraw “' + row.title + '” from student portals?' + detail)) return;
+    }
+    const title = form.elements.title.value.trim(), body = form.elements.body.value.trim();
+    if (!withdraw && (!title || !body)) { status.textContent = 'Enter a title and message.'; return; }
+    const controls = [...form.elements,more];
+    controls.forEach(control => control.disabled = true);
+    try {
+      const {error} = await supabase.rpc('revise_coach_message',{
+        p_id:row.id,p_revision:row.revision,p_title:title,p_body:body,p_withdraw:withdraw
+      });
+      if (error) { status.textContent = error.message; return; }
+      await load(true,withdraw ? 'Message withdrawn.' : 'Message updated.');
+    } finally { controls.forEach(control => control.disabled = false); }
+  }
+  panel.ontoggle = () => { if (panel.open) load(true); };
+  more.onclick = () => load(false);
+  select.onchange = showSelection;
+  form.onsubmit = event => { event.preventDefault(); save(false); };
+  panel.querySelector('[data-withdraw]').onclick = () => save(true);
+  return () => { if (panel.open) load(true); };
 }
 
 function initializeEnrollmentCorrection() {

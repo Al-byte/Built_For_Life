@@ -28,6 +28,43 @@ let state = clone(member ? emptyProgressState : defaults);
   } catch(e) { /* Browsers may block storage; the page still works in memory. */ }
 
 const persist = () => writeJson(KEY, state);
+  const historyPanel = el('checkinHistory');
+  const easternDate = new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',dateStyle:'short'});
+  const moodLabels = {'on-track':'On track',working:'Working on it',support:'Need support'};
+  let historyPage = 0, historyRequest = 0;
+  async function loadHistory(reset) {
+    const request = ++historyRequest;
+    const page = reset ? 0 : historyPage;
+    const more = historyPanel.querySelector('button');
+    const list = historyPanel.querySelector('ul');
+    const status = historyPanel.querySelector('[role=status]');
+    more.disabled = true;
+    if (reset) { list.replaceChildren(); historyPage = 0; }
+    const {data,error} = await supabase.from('daily_checkins').select('checkin_day,entry')
+      .eq('student_id',enrollment.id).order('checkin_day',{ascending:false,nullsFirst:false}).range(page,page+14);
+    if (request !== historyRequest) return;
+    more.disabled = false;
+    if (error) { status.textContent = 'History could not be loaded.'; more.hidden = false; return; }
+    for (const row of data.slice(0,14)) {
+      const item = document.createElement('li');
+      const date = row.checkin_day || row.entry.savedAt;
+      item.textContent = [date,moodLabels[row.entry.mood],row.entry.notes].filter(Boolean).join(' · ');
+      list.append(item);
+    }
+    historyPage = page + Math.min(14,data.length);
+    status.textContent = historyPage ? '' : 'No check-ins saved yet.';
+    more.hidden = data.length <= 14;
+  }
+  if (enrollment) {
+    const saved = state.checkin.savedAt;
+    if (!saved || !/^\d{4}-\d\d-\d\dT/.test(saved) ||
+        easternDate.format(new Date(saved)) !== easternDate.format(new Date())) {
+      state.checkin = {mood:'',notes:'',savedAt:''};
+    }
+    historyPanel.hidden = false;
+    historyPanel.ontoggle = () => { if (historyPanel.open) loadHistory(true); };
+    historyPanel.querySelector('button').onclick = () => loadHistory(false);
+  }
 
 
 const toast = message => showToast(el('bflToast'), { messageElement: el('bflToastBody'), message, delay: 2700 });
@@ -61,7 +98,8 @@ const toast = message => showToast(el('bflToast'), { messageElement: el('bflToas
   function renderCheckin(){
     document.querySelectorAll('[data-mood]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mood===state.checkin.mood)));
     el('bflCheckinNotes').value=state.checkin.notes||'';
-    el('bflCheckinStatus').textContent=state.checkin.savedAt?'Last saved: '+state.checkin.savedAt:'';
+    const saved = state.checkin.savedAt;
+    el('bflCheckinStatus').textContent=saved?'Last saved: '+(member && saved.includes('T') ? new Date(saved).toLocaleString() : saved):'';
   }
   let editing = null;
   const goalModal = bootstrap.Modal.getOrCreateInstance(el('bflGoalModal'));
@@ -130,8 +168,9 @@ const toast = message => showToast(el('bflToast'), { messageElement: el('bflToas
   }));
   el('bflSaveCheckin').addEventListener('click',async ()=>{
     const checkin = {...state.checkin, notes: el('bflCheckinNotes').value.trim(),
-      savedAt: new Date().toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})};
+      savedAt: member ? new Date().toISOString() : new Date().toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})};
     if (!await saveProgressItem(state, 'checkin', checkin)) return;renderCheckin();toast('Check-in saved.');
+    if (enrollment && historyPanel.open) loadHistory(true);
   });
   el('bflUpdateGrades').addEventListener('click',()=>{
     el('bflGradeMath').value=state.grades.math;

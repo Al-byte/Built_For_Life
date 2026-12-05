@@ -61,6 +61,8 @@ let posts = copy(defaultPosts), activeFilter = 'all', openReplyId = null;
   } catch(_) { /* Storage may be disabled; in-memory mode still works. */ }
   let saving = false;
   let featuredId = 'weekly';
+  const originalPrompt = el('bflWeeklyConversationTitle').textContent;
+  const originalDescription = el('bflWeeklyConversationTitle').nextElementSibling.textContent;
   let publications = [];
   let feedVersion;
   function addPublications() {
@@ -75,7 +77,7 @@ let posts = copy(defaultPosts), activeFilter = 'all', openReplyId = null;
     const [feed, content] = await Promise.all([
       supabase.from('member_records').select('version,value').eq('student_id', enrollment.id)
         .eq('section','huddle_practice').maybeSingle(),
-      supabase.from('current_coach_publications').select('id,kind,title,body')
+      supabase.from('current_coach_publications').select('id,kind,title,body,revision')
         .in('kind',['announcements','weekly-challenge'])
     ]);
     if (feed.error || content.error) throw new Error();
@@ -84,15 +86,13 @@ let posts = copy(defaultPosts), activeFilter = 'all', openReplyId = null;
     feedVersion = feed.data?.version || 'welcome';
     addPublications();
     const weekly = publications.find(item => item.kind === 'weekly-challenge');
-    if (weekly) {
-      featuredId = 'coach-' + weekly.id;
-      el('bflWeeklyConversationTitle').textContent = weekly.title;
-      el('bflWeeklyConversationTitle').nextElementSibling.textContent = weekly.body;
-    }
+    featuredId = weekly ? 'coach-' + weekly.id : 'weekly';
+    el('bflWeeklyConversationTitle').textContent = weekly?.title ?? originalPrompt;
+    el('bflWeeklyConversationTitle').nextElementSibling.textContent = weekly?.body ?? originalDescription;
   }
   async function markDisplayedFeedRead() {
     const token = [feedVersion,...['announcements','weekly-challenge'].map(kind =>
-      publications.find(item => item.kind === kind)?.id)].filter(Boolean).join(':');
+      publications.find(item => item.kind === kind)?.revision)].filter(Boolean).join(':');
     // Update only the snapshot rendered here, even if another device has posted since.
     const {error} = await supabase.rpc('mark_huddle_read', {p_student:enrollment.id,p_token:token});
     if (error) toast('Your Huddle read status could not be saved.');
