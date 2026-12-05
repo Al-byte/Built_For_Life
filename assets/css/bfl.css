@@ -216,14 +216,14 @@ a {
   transform: translateY(-100%);
 }
 
-.bfl-student-switcher:has(#activeStudent) {
+.bfl-student-switcher {
   position: sticky;
   top: var(--bfl-topbar-height);
   z-index: 1019;
   transition: var(--bfl-header-slide);
 }
 
-.bfl-topbar.is-scrolled-away:not(:has(:focus-visible)) + .bfl-student-switcher:has(#activeStudent) {
+.bfl-topbar.is-scrolled-away:not(:has(:focus-visible)) + .bfl-student-switcher {
   transform: translateY(calc(-1 * var(--bfl-topbar-height)));
 }
 
