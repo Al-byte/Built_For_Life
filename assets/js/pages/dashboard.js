@@ -7,6 +7,21 @@ import { initializeNavigation } from '../navigation.js';
 import { addTrainingPilot, renderRing } from '../training-pilot.js';
 
 initializeNavigation('dashboard');
+if (member) {
+  import('../supabase-client.js').then(async ({supabase}) => {
+    const {data} = await supabase.from('current_coach_publications')
+      .select('title,body').eq('kind','note').maybeSingle();
+    const card = document.querySelector('.bfl-coach-card');
+    if (data && card) {
+      card.removeAttribute('data-mentoring-only');
+      card.hidden = false;
+      card.querySelector('h2').textContent = data.title;
+      card.querySelector('blockquote').textContent = data.body;
+      card.querySelector('.bfl-coach-name').textContent = 'Built For Life coaching team';
+      card.querySelector('.bfl-coach-role').textContent = '';
+    }
+  });
+}
 
 document.querySelector('[data-action="open-current"]').addEventListener('click', () => {
   if (member) {

@@ -9,7 +9,7 @@ import { supabase } from '../supabase-client.js';
 
 initializeNavigation('huddle');
 
-(() => {
+(async () => {
   'use strict';
   const notice = document.querySelector('.bfl-huddle-alert span');
   if (enrollmentError || (member && !enrollment)) {
@@ -60,6 +60,44 @@ let posts = copy(defaultPosts), activeFilter = 'all', openReplyId = null;
     }
   } catch(_) { /* Storage may be disabled; in-memory mode still works. */ }
   let saving = false;
+  let featuredId = 'weekly';
+  let publications = [];
+  let feedVersion;
+  function addPublications() {
+    const featured = publications.map(item => {
+      const id = 'coach-' + item.id;
+      return posts.find(post => post.id === id) || {id, author:'Built For Life coaching team',
+        role:'Coach', category:item.kind, title:item.title, body:item.body, likes:0, replies:[]};
+    });
+    posts = [...featured, ...posts.filter(post => !featured.some(item => item.id === post.id))];
+  }
+  async function readFeed() {
+    const [feed, content] = await Promise.all([
+      supabase.from('member_records').select('version,value').eq('student_id', enrollment.id)
+        .eq('section','huddle_practice').maybeSingle(),
+      supabase.from('current_coach_publications').select('id,kind,title,body')
+        .in('kind',['announcements','weekly-challenge'])
+    ]);
+    if (feed.error || content.error) throw new Error();
+    posts = feed.data?.value || copy(defaultPosts);
+    publications = content.data;
+    feedVersion = feed.data?.version || 'welcome';
+    addPublications();
+    const weekly = publications.find(item => item.kind === 'weekly-challenge');
+    if (weekly) {
+      featuredId = 'coach-' + weekly.id;
+      el('bflWeeklyConversationTitle').textContent = weekly.title;
+      el('bflWeeklyConversationTitle').nextElementSibling.textContent = weekly.body;
+    }
+  }
+  async function markDisplayedFeedRead() {
+    const token = [feedVersion,...['announcements','weekly-challenge'].map(kind =>
+      publications.find(item => item.kind === kind)?.id)].filter(Boolean).join(':');
+    // Update only the snapshot rendered here, even if another device has posted since.
+    const {error} = await supabase.rpc('mark_huddle_read', {p_student:enrollment.id,p_token:token});
+    if (error) toast('Your Huddle read status could not be saved.');
+    else document.dispatchEvent(new Event('bfl-huddle-read'));
+  }
   let pending = null;
   async function saveAction(action, postId, data) {
     if (saving) return false;
@@ -74,6 +112,9 @@ let posts = copy(defaultPosts), activeFilter = 'all', openReplyId = null;
         });
         if (result.error || !Array.isArray(result.data)) throw new Error();
         posts = result.data;
+        await readFeed();
+        render();
+        await markDisplayedFeedRead();
       } else {
         const next = copy(posts);
         const post = next.find(p => p.id === postId);
@@ -105,7 +146,7 @@ let posts = copy(defaultPosts), activeFilter = 'all', openReplyId = null;
     });
     const subset = activeFilter==='all'?posts:posts.filter(p=>p.category===activeFilter);
     el('bflPostList').innerHTML = subset.length ? subset.map(post => {
-      const isCoach = defaultPosts.some(seed => seed.id === post.id);
+      const isCoach = post.id.startsWith('coach-') || defaultPosts.some(seed => seed.id === post.id);
       const safeId=escapeHtml(post.id);
       const replies=Array.isArray(post.replies)?post.replies:[];
       const replyTitle=replies.length===1?'1 Reply':`${replies.length} Replies`;
@@ -163,7 +204,7 @@ let posts = copy(defaultPosts), activeFilter = 'all', openReplyId = null;
   });
   const replyModal = bootstrap.Modal.getOrCreateInstance(el('bflReplyModal'));
   el('bflJoinConversation').addEventListener('click', () => {
-    const post = posts.find(p => p.id === 'weekly');
+    const post = posts.find(p => p.id === featuredId);
     if (!post) { toast('The featured conversation is unavailable.'); return; }
     el('bflReplyTopic').textContent = post.title;
     el('bflReplyError').hidden = true;
@@ -180,7 +221,7 @@ let posts = copy(defaultPosts), activeFilter = 'all', openReplyId = null;
       el('bflReplyError').hidden = false;
       return;
     }
-    const post = posts.find(p => p.id === 'weekly');
+    const post = posts.find(p => p.id === featuredId);
     if (!post) return;
     if (!await saveAction('reply',post.id,{body:text})) {
       el('bflReplyError').textContent = 'Your reply could not be saved. Please try again.';
@@ -188,11 +229,16 @@ let posts = copy(defaultPosts), activeFilter = 'all', openReplyId = null;
       return;
     }
     activeFilter = 'all';
-    openReplyId = 'weekly';
+    openReplyId = featuredId;
     render();
     form.reset();
     replyModal.hide();
     toast('Reply saved.');
   });
+  if (member) {
+    try { await readFeed(); }
+    catch { notice.textContent = 'The latest Huddle could not be loaded. Refresh to try again.'; render(); return; }
+  }
   render();
+  if (member) await markDisplayedFeedRead();
 })();

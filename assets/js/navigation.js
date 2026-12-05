@@ -6,6 +6,7 @@
  */
 import { enrollment, students, portalUrl, isStudent, accountLabel } from './member-store.js';
 import { connectNextSteps } from './next-steps.js';
+import { supabase } from './supabase-client.js';
 
 const PAGE_LABELS = Object.freeze({
   dashboard: 'My dashboard',
@@ -22,6 +23,28 @@ export function initializeNavigation(page) {
   initializeNotifications(page);
   const currentPage = PAGE_LABELS[page] || null;
   const sidebar = document.getElementById('bflSidebar');
+  const huddleLink = sidebar?.querySelector('[data-page="The huddle"]');
+  if (huddleLink) {
+    const dot = huddleLink.querySelector('.bfl-unread') || document.createElement('span');
+    dot.className = 'bfl-unread';
+    dot.setAttribute('aria-label', 'New activity');
+    dot.hidden = true;
+    huddleLink.append(dot);
+    if (enrollment) {
+      let latest = 0;
+      const refresh = async () => {
+        if (document.hidden) return;
+        const request = ++latest;
+        const {data} = await supabase.from('huddle_activity').select('unread')
+          .eq('student_id', enrollment.id).maybeSingle();
+        if (request === latest) dot.hidden = !data?.unread;
+      };
+      if (page !== 'huddle') refresh();
+      document.addEventListener('bfl-huddle-read', refresh);
+      window.addEventListener('focus', refresh);
+      window.setInterval(refresh, 60000);
+    }
+  }
   for (const link of document.querySelectorAll('.bfl-nav-link')) {
     const active = currentPage !== null && link.dataset.page === currentPage;
     link.classList.toggle('active', active);

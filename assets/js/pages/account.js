@@ -319,6 +319,9 @@ initializeMemberAccount().catch(() => {
     renderBflDemo();
 
 if (member) {
+  if (roles.includes('administrator') && !isStudent) {
+    import('../portal-admin.js').then(module => module.initializePortalAdmin());
+  }
   document.getElementById('memberAccountTitle').textContent = accountLabel;
   document.querySelector('.bfl-welcome').textContent = isStudent
     ? 'View your student profile and manage your password.'
