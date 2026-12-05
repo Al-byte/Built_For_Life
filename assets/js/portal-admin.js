@@ -2,6 +2,7 @@ import { supabase } from './supabase-client.js';
 
 export function initializePortalAdmin() {
   document.getElementById('staffTools').hidden = false;
+  initializeEnrollmentCorrection();
   const publisher = document.getElementById('coachPublisher');
   const receipt = publisher.querySelector('[role=status]');
   let submission;
@@ -98,4 +99,53 @@ export function initializePortalAdmin() {
   inbox.addEventListener('toggle', () => { if (inbox.open) load(true); });
   filter.onchange = () => load(true);
   more.onclick = () => load(false);
+}
+
+function initializeEnrollmentCorrection() {
+  const lookup = document.getElementById('familyLookup');
+  const form = document.getElementById('enrollmentCorrection');
+  const status = document.getElementById('correctionStatus');
+  const {student,birthday,program} = form.elements;
+  let children = [];
+  let search = 0;
+  function showStudent() {
+    const child = children[student.selectedIndex];
+    birthday.value = child.birth_date;
+    program.value = child.program;
+  }
+  lookup.oninput = () => { search++; form.hidden = true; status.textContent = ''; };
+  lookup.onsubmit = async event => {
+    event.preventDefault();
+    const version = ++search;
+    form.hidden = true;
+    status.textContent = 'Finding family…';
+    const {data,error} = await supabase.rpc('find_enrollments',{p_email:lookup.elements.email.value.trim()});
+    if (version !== search) return;
+    if (error || !data.length) {
+      status.textContent = error ? 'Family lookup failed. Try again.' : 'No enrolled students found for this email.';
+      return;
+    }
+    children = data;
+    student.replaceChildren(...children.map(child => new Option(child.student_name,child.id)));
+    showStudent();
+    form.hidden = false;
+    status.textContent = '';
+  };
+  student.onchange = () => { showStudent(); status.textContent = ''; };
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const child = children[student.selectedIndex];
+    const birth = birthday.value, path = program.value;
+    const controls = [...form.elements,...lookup.elements];
+    controls.forEach(control => control.disabled = true);
+    try {
+      const {error} = await supabase.rpc('correct_enrollment',{
+        p_student:child.id,p_birth:birth,p_program:path,p_old_birth:child.birth_date,p_old_program:child.program
+      });
+      if (error) { status.textContent = error.message; return; }
+      child.birth_date = birth;
+      child.program = path;
+      status.textContent = 'Enrollment updated. Reopen the student portal to see the corrected pathway.';
+    } finally { controls.forEach(control => control.disabled = false); }
+  };
 }

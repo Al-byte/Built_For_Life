@@ -95,8 +95,37 @@ async function initializeMemberAccount() {
     const password = form.elements.password;
     const hidePassword = addPasswordToggle(password);
     const button = form.querySelector('button[type="submit"]');
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'bfl-account-outline mt-2';
+    remove.textContent = 'Remove student login';
+    let displayedLogin;
+    credentials.addEventListener('toggle', async () => {
+      displayedLogin = null;
+      remove.disabled = true;
+      if (!credentials.open || !child.student_username) return;
+      const {data} = await supabase.from('student_enrollments').select('login_id')
+        .eq('id',child.id).eq('student_username',child.student_username).maybeSingle();
+      displayedLogin = data?.login_id;
+      remove.disabled = !displayedLogin;
+    });
+    remove.onclick = async () => {
+      if (!displayedLogin || !confirm('Remove the login for ' + child.student_name + '? Their enrollment and saved progress will stay in your parent portal.')) return;
+      button.disabled = remove.disabled = true;
+      try {
+        const {error} = await supabase.functions.invoke('student-login', {body:{
+          action:'remove', studentId:child.id, loginId:displayedLogin
+        }});
+        if (error) throw error;
+        location.reload();
+      } catch {
+        form.querySelector('[role=status]').textContent = 'Removal could not be confirmed. Refresh before trying again.';
+        button.disabled = false;
+      }
+    };
     function renderLoginForm() {
       const editing = Boolean(child.student_username);
+      remove.hidden = !editing;
       username.value = child.student_username || '';
       password.required = !editing;
       form.querySelector('.bfl-password-hint').hidden = !editing;
@@ -134,7 +163,7 @@ async function initializeMemberAccount() {
       } catch (error) { status.textContent = error.message || 'Unable to save. Please try again.'; }
       finally { button.disabled = false; }
     });
-    credentials.append(loginSummary, form);
+    credentials.append(loginSummary, form, remove);
     item.append(link, details, credentials);
     document.getElementById('familyStudentList').append(item);
   }

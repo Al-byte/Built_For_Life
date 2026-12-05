@@ -4,6 +4,7 @@ import { includesGoal, configureGoalForm } from '../student-pathway.js';
  * Member and guest interactions.
  */
 import { emptyProgressState, defaultProgressState as defaults } from '../progress-defaults.js';
+import { supabase } from '../supabase-client.js';
 import { initializeNavigation } from '../navigation.js';
 import { byId as el, escapeHtml, cloneData as clone, clampNumber as number, showToast } from '../common.js';
 import { readJson, writeJson, saveProgressItem, member, enrollment, logGoalProgress, watchGoalCalendar } from '../member-store.js';
@@ -45,7 +46,8 @@ const toast = message => showToast(el('bflToast'), { messageElement: el('bflToas
           <div class="bfl-goal-track" role="progressbar" aria-label="${escapeHtml(g.name)} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}"><div class="bfl-goal-fill" style="width:${percent}%"></div></div>
           <div class="bfl-goal-stat"><strong>${done} of ${target} ${escapeHtml(g.unit)}</strong><span>${percent}%</span></div>
           <div class="bfl-goal-actions">${finished ? `<span class="bfl-goal-complete">Goal complete <i class="bi bi-check-lg" aria-hidden="true"></i></span>` : `<button type="button" class="bfl-solid-button" data-add-goal="${escapeHtml(g.id)}" ${loggedToday ? 'disabled' : ''}>${loggedToday ? 'Logged today' : '+1 progress'}</button>`}
-          <button type="button" class="bfl-goal-edit" data-edit-goal="${escapeHtml(g.id)}">Edit goal</button></div>
+          <button type="button" class="bfl-goal-edit" data-edit-goal="${escapeHtml(g.id)}">Edit goal</button>
+          ${member ? '<button type="button" class="bfl-goal-edit" data-archive-goal="'+escapeHtml(g.id)+'">Archive goal</button>' : ''}</div>
         </div></article>`;
     }).join('');
   }
@@ -87,6 +89,17 @@ const toast = message => showToast(el('bflToast'), { messageElement: el('bflToas
     openGoal();
   });
   el('bflGoalCards').addEventListener('click', async e=>{
+    const archive = e.target.closest('[data-archive-goal]');
+    if (archive && enrollment) {
+      const goal = state.goals.find(g => g.id === archive.dataset.archiveGoal);
+      if (!goal || !confirm('Archive “' + goal.name + '” and keep its progress history?')) return;
+      archive.disabled = true;
+      const {done,loggedToday,...definition} = goal;
+      const {error} = await supabase.rpc('archive_goal',{p_student:enrollment.id,p_goal:goal.id,p_expected:definition});
+      if (error) { toast('Archive could not be confirmed. Refresh and try again.'); archive.disabled = false; }
+      else location.reload();
+      return;
+    }
     const add=e.target.closest('[data-add-goal]');
     const edit=e.target.closest('[data-edit-goal]');
     if(add){const goal=state.goals.find(g=>g.id===add.dataset.addGoal);if(!goal)return;
@@ -131,5 +144,32 @@ const toast = message => showToast(el('bflToast'), { messageElement: el('bflToas
     if (!await saveProgressItem(state, 'grades', grades)) return;renderGrades();gradeModal.hide();toast('Grades updated.');
   });
   renderGoals();renderGrades();renderCheckin();
+  if (enrollment) {
+    const archive = el('goalArchive');
+    archive.hidden = false;
+    const list = archive.querySelector('ul');
+    const more = archive.querySelector('button');
+    const status = archive.querySelector('[role=status]');
+    let offset = 0;
+    async function loadArchived() {
+      if (more.disabled) return;
+      more.disabled = true;
+      const {data,error} = await supabase.from('archived_goals').select('definition,weekly_done')
+        .eq('student_id',enrollment.id).order('archived_at',{ascending:false}).order('goal_id').range(offset,offset+25);
+      more.disabled = false;
+      if (error) { status.textContent = 'Archived goals could not be loaded.'; more.hidden = false; return; }
+      status.textContent = !offset && !data.length ? 'No archived goals yet.' : '';
+      for (const row of data.slice(0,25)) {
+        const item = document.createElement('li');
+        const goal = row.definition;
+        item.textContent = goal.name + ' · ' + row.weekly_done + ' of ' + goal.target + ' ' + goal.unit + ' in the week archived';
+        list.append(item);
+        offset++;
+      }
+      more.hidden = data.length <= 25;
+    }
+    archive.ontoggle = () => { if (archive.open && !offset) loadArchived(); };
+    more.onclick = loadArchived;
+  }
   if (enrollment) watchGoalCalendar(new Map([[enrollment.id, () => state.goals]]), renderGoals);
 })();

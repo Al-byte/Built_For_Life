@@ -22,6 +22,19 @@ Deno.serve(async req => {
   if (authError || !user) return reply(401, 'Sign in again.');
   if (user.app_metadata.account_type === 'student') return reply(403, 'A parent account is required.');
   const body = await req.json().catch(() => null);
+  if (body?.action === 'remove') {
+    if (typeof body.studentId !== 'string' || typeof body.loginId !== 'string') {
+      return reply(400, 'Choose an existing student login.');
+    }
+    const {data: child, error} = await admin.from('student_enrollments').select('login_id')
+      .eq('id',body.studentId).eq('parent_id',user.id).maybeSingle();
+    if (error || !child) return reply(403, 'This student is unavailable.');
+    if (!child.login_id) return reply(200, 'Student login removed.');
+    if (child.login_id !== body.loginId) return reply(409, 'The login changed. Refresh and try again.');
+    const removed = await admin.auth.admin.deleteUser(child.login_id, true);
+    if (removed.error) return reply(409, 'Removal could not be confirmed. Refresh and try again.');
+    return reply(200, 'Student login removed.');
+  }
   if (!body || typeof body.studentId !== 'string' || typeof body.username !== 'string' ||
       !/^[a-z0-9_]{3,30}$/.test(body.username) || typeof body.password !== 'string' ||
       (body.password.length > 0 && body.password.length < 8) || new TextEncoder().encode(body.password).length > 72) {
