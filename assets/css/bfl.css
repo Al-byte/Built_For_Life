@@ -27,6 +27,16 @@
   box-sizing: border-box;
 }
 
+.bfl-access-status { padding: 2rem; }
+html[data-portal-ready] .bfl-access-status,
+html[data-portal-page]:not([data-portal-ready]) body:not(.bfl-page--account) > :is(.bfl-main, .bfl-sidebar),
+html[data-portal-page]:not([data-portal-ready]) .bfl-page--account :is(.bfl-sidebar, .bfl-topbar, .bfl-account-grid > .col-xl-7, .bfl-account-grid > .col-xl-5) {
+  display: none !important;
+}
+html[data-portal-page]:not([data-portal-ready]) .bfl-page--account .bfl-main {
+  margin-left: 0;
+}
+
 body {
   margin: 0;
   color: var(--bfl-ink);

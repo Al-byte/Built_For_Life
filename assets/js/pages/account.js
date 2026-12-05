@@ -50,7 +50,7 @@ async function initializeMemberAccount() {
     const item = document.createElement('li');
     item.className = 'mb-3';
     const link = document.createElement('a');
-    link.href = portalUrl('../index.html', child.id);
+    link.href = portalUrl('../dashboard.html', child.id);
     link.textContent = child.student_name + ' · ' + (child.pathway ? 'Ages ' + child.pathway : 'Outside program age range') + ' · ' + child.program;
     const details = document.createElement('details');
     const summary = document.createElement('summary');

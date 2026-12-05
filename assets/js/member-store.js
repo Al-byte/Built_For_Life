@@ -88,7 +88,7 @@ export async function signInToPortal(credentials) {
   try {
     const { error } = await supabase.auth.signInWithPassword(credentials);
     if (error) throw error;
-    location.replace(new URL('../../index.html', import.meta.url));
+    location.replace(new URL('../../dashboard.html', import.meta.url));
   } finally {
     signingInToPortal = false;
   }
@@ -159,6 +159,10 @@ try {
   const { data, error } = await supabase.auth.getSession();
   if (error) throw error;
   member = data.session?.user || null;
+  if (!member && !document.body.classList.contains('bfl-page--account')) {
+    blocked = true;
+    location.replace(new URL('../../pages/account.html', import.meta.url));
+  }
   isStudent = member?.app_metadata?.account_type === 'student';
   try {
     const cached = JSON.parse(sessionStorage.getItem(badgeKey));
@@ -213,6 +217,7 @@ try {
   warn('Member storage is unavailable. Reload before saving changes.');
 }
 export const program = enrollment?.program;
+if (member && enrollment && !blocked) document.documentElement.dataset.portalReady = '';
 export const accountLabel = member ? (isStudent ? 'Student account' : 'Parent account') : '';
 document.documentElement.dataset.program = program || (member ? 'Pending' : 'Demo');
 export const memberInitials = nameInitials(memberName());

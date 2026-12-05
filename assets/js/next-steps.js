@@ -28,7 +28,7 @@ async function nextSteps() {
   const upcoming = data.find(w => !w.available);
   steps.push(open ? {
     title: 'Training · Week ' + open.week + ' · ' + open.title,
-    href: link('index.html#training-' + enrollment.id + '-week-' + open.week), action: 'Open assignment', ready: true
+    href: link('dashboard.html#training-' + enrollment.id + '-week-' + open.week), action: 'Open assignment', ready: true
   } : {title: 'You’re caught up on available training assignments.'});
   if (upcoming) steps.push({title: 'Training week ' + upcoming.week + ' opens ' + upcoming.opens_on + ' (UTC).'});
   return steps;

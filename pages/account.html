@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html lang="en">
+<html lang="en" data-portal-page>
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
@@ -22,7 +22,7 @@
 <i aria-hidden="true" class="bi bi-x"></i>
 </button>
 <div class="offcanvas-body">
-<a aria-label="Built For Life home" class="bfl-brand" href="../index.html">
+<a aria-label="Built For Life home" class="bfl-brand" href="../dashboard.html">
 <!-- Inline logo keeps this example self-contained; replace with your own logo if desired. -->
 <svg aria-hidden="true" class="bfl-brand-mark" focusable="false" viewbox="0 0 56 66">
 <path d="M0 0H56V48L28 66 0 48Z" fill="#f5d34f"></path>
@@ -37,7 +37,7 @@
 <div class="bfl-sidebar-group">
 <h2 class="bfl-sidebar-heading">Your Journey</h2>
 <ul class="bfl-nav-list">
-<li><a class="bfl-nav-link" data-page="dashboard" href="../index.html"><i aria-hidden="true" class="bi bi-house-door"></i><span>My Dashboard</span></a></li>
+<li><a class="bfl-nav-link" data-page="dashboard" href="../dashboard.html"><i aria-hidden="true" class="bi bi-house-door"></i><span>My Dashboard</span></a></li>
 <li><a class="bfl-nav-link" data-page="curriculum" href="curriculum.html"><i aria-hidden="true" class="bi bi-book"></i><span>Our Curriculum</span></a></li>
 <li><a class="bfl-nav-link" data-page="weekly-playbook" href="weekly-playbook.html"><i aria-hidden="true" class="bi bi-play-btn"></i><span>Weekly Playbook</span></a></li>
 <li><a class="bfl-nav-link" data-page="progress-goals" href="progress-goals.html"><i aria-hidden="true" class="bi bi-bar-chart"></i><span>Progress &amp; Goals</span></a></li>
@@ -63,7 +63,7 @@
 <header class="bfl-topbar">
 <!-- Desktop breadcrumb -->
 <div aria-label="Breadcrumb" class="bfl-breadcrumb d-none d-lg-flex">
-<a href="../index.html">Member portal</a>
+<a href="../dashboard.html">Member portal</a>
 <i aria-hidden="true" class="bi bi-chevron-right"></i>
 <span class="js-page-name">My account</span>
 </div>
@@ -86,7 +86,7 @@
 <main class="bfl-content" id="mainContent">
 <div class="bfl-eyebrow">Built For Life / Member Portal</div>
 <h1 class="bfl-page-heading">Your family. Your journey.</h1>
-<p class="bfl-welcome">Sign in to your member account or explore the demo profile.</p>
+<a class="bfl-public-home" href="../">Built For Life Home</a><p class="bfl-welcome">Sign in with your parent email or student username.</p>
 <div class="row g-4 bfl-account-grid align-items-stretch">
 <div class="col-12">
 <section class="bfl-account-card" aria-labelledby="memberAccountTitle">
@@ -113,7 +113,7 @@
 <dialog id="studentLoginCreated" aria-labelledby="studentLoginCreatedMessage" class="border-0 rounded-4 shadow p-4">
 <p id="studentLoginCreatedMessage" class="h5 mb-0">Student Account Successfully Created</p>
 </dialog>
-<p id="enrollmentReceipt" role="status" hidden>Student added. <a href="../index.html">Open student portal</a></p>
+<p id="enrollmentReceipt" role="status" hidden>Student added. <a href="../dashboard.html">Open student portal</a></p>
 <section id="familyStudents" class="mb-4" hidden>
 <h3>Your children</h3>
 <ul id="familyStudentList" class="list-unstyled"></ul>
