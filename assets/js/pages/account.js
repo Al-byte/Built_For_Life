@@ -364,5 +364,4 @@ if (member) {
   document.getElementById('bflSwitchRole').hidden = true;
   document.getElementById('prototypeControlsTitle').closest('section').hidden = true;
   roleValue.previousElementSibling.textContent = 'Assigned roles';
-  document.querySelector('.bfl-account-row .bfl-account-value').textContent = readJson('bfl-membership-demo-v1', {}).plan || 'No plan selected';
 }

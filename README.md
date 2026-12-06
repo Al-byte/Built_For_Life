@@ -19,7 +19,8 @@ pages/
   weekly-playbook.html
   progress-goals.html
   huddle.html
-  plans-membership.html
+  billing.html
+  plans-membership.html (legacy link to public pricing)
   help-faqs.html
 assets/
   css/bfl.css
@@ -34,7 +35,7 @@ assets/
       weekly-playbook.js
       progress-goals.js
       huddle.js
-      plans-membership.js
+      billing.js
       help-faqs.js
 ```
 
@@ -49,6 +50,8 @@ assets/
 
 The browser client uses the publishable key for the Supabase development project `built-for-life-dev`. Serve the site over localhost or HTTPS. Existing members sign in on Account. Guest activity uses the original localStorage keys and stays separate from member accounts.
 
-Account displays the member profile and assigned roles. Dashboard, Curriculum, and Progress & Goals share goal records. Weekly Playbook and Dashboard share lesson completion and reflections. Members can also save their pathway, grades, latest check-in, private Huddle practice, and simulated plan selection. Membership previews confer no paid access. The playbook uses the sample release schedule.
+Account displays the member profile and assigned roles. Dashboard, Curriculum, and Progress & Goals share goal records. Weekly Playbook and Dashboard share lesson completion and reflections. Members can also save their pathway, grades, latest check-in, and private Huddle practice. The playbook uses the sample release schedule.
+
+The public site lists program options and sample pricing at `/#pricing`. Get Started joins the interest list. Invited parents can visit Billing in the member portal for current billing availability and a link to contact Built For Life.
 
 The migrations in `supabase/migrations` extend the existing project, which already provides Auth, `profiles`, and `user_roles`. Row-level security restricts member records to their owner. Each write checks the previously loaded version so a stale tab must reload before it can overwrite a change. Members can submit feedback for administrators to read in `member_feedback`.

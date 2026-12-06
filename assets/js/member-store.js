@@ -5,7 +5,6 @@ import { emptyProgressState } from './progress-defaults.js';
 const sections = {
   'bfl-account-demo-v1': 'pathway',
   'bfl-progress-goals-prototype-v1': 'progress',
-  'bfl-membership-demo-v1': 'plan_preview',
   'bfl-huddle-prototype-v1': 'huddle_practice',
   'bfl-faq-feedback-demo-v1': 'feedback_drafts',
   'lesson1': 'lesson1',
@@ -217,7 +216,9 @@ try {
   warn('Member storage is unavailable. Reload before saving changes.');
 }
 export const program = enrollment?.program;
-if (member && enrollment && !blocked) document.documentElement.dataset.portalReady = '';
+export const isParent = Boolean(member && !isStudent && !blocked);
+const portalAllowed = !document.documentElement.hasAttribute('data-parent-portal-page') || isParent;
+if (member && enrollment && !blocked && portalAllowed) document.documentElement.dataset.portalReady = '';
 export const accountLabel = member ? (isStudent ? 'Student account' : 'Parent account') : '';
 document.documentElement.dataset.program = program || (member ? 'Pending' : 'Demo');
 export const memberInitials = nameInitials(memberName());

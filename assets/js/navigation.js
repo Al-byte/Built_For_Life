@@ -4,7 +4,7 @@
  * Each HTML page retains the same markup and breadcrumb; only the active
  * sidebar entry is selected here.
  */
-import { enrollment, students, portalUrl, isStudent, accountLabel } from './member-store.js';
+import { enrollment, students, portalUrl, isStudent, isParent, accountLabel } from './member-store.js';
 import { connectNextSteps } from './next-steps.js';
 import { supabase } from './supabase-client.js';
 
@@ -12,6 +12,9 @@ export function initializeNavigation(page) {
   initializeScrollingHeader();
   initializeNotifications(page);
   const sidebar = document.getElementById('bflSidebar');
+  for (const item of sidebar?.querySelectorAll('[data-parent-only]') ?? []) {
+    item.hidden = !isParent;
+  }
   const huddleLink = sidebar?.querySelector('[data-page="huddle"]');
   if (huddleLink) {
     const dot = huddleLink.querySelector('.bfl-unread') || document.createElement('span');
