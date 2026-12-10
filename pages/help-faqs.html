@@ -79,87 +79,215 @@
 <main class="bfl-content" id="mainContent">
 <div class="bfl-eyebrow">Built For Life / Member portal</div>
 <div class="bfl-faq-intro">
-<h1 class="bfl-page-heading">A little guidance goes a long way.</h1>
-<p class="bfl-faq-subheading">Answers for your family’s Built For Life journey.</p>
+<h1 class="bfl-page-heading" id="bflFaqTitle">Frequently Asked Questions</h1>
 </div>
-<div class="bfl-faq-search-wrap">
+<div class="bfl-faq-search-wrap" id="bflFaqSearchWrap" hidden>
 <label for="bflFaqSearch">Search frequently asked questions</label>
-<input aria-describedby="bflFaqSearchStatus" autocomplete="off" class="bfl-faq-search" id="bflFaqSearch" placeholder="Try “payment”, “unlock”, or “progress”..." type="search"/>
+<input aria-describedby="bflFaqSearchStatus" autocomplete="off" class="bfl-faq-search" id="bflFaqSearch" placeholder="Try “practice” or “challenge”..." type="search"/>
 <div aria-live="polite" class="visually-hidden" id="bflFaqSearchStatus" role="status"></div>
 </div>
-<section aria-label="Frequently asked questions" class="bfl-faq-panel">
+<section aria-labelledby="bflFaqTitle" class="bfl-faq-panel">
+<p class="mb-0" id="bflFaqNoPathway" hidden>Age-specific FAQs are available when you select a student ages 6 through 17.</p>
 <div class="bfl-faq-list" id="bflFaqList">
-<div class="bfl-faq-item" data-faq-item="">
+<div data-faq-phase="6–8" hidden>
+<div class="bfl-faq-item" data-faq-item>
 <h2 class="m-0">
-<button aria-controls="bflFaqAnswer1" aria-expanded="false" class="bfl-faq-question" data-bs-target="#bflFaqAnswer1" data-bs-toggle="collapse" type="button">
-<span>Who is Built For Life for?</span><span aria-hidden="true" class="bfl-faq-symbol"></span>
+<button aria-controls="bflFaqAnswer10" aria-expanded="false" class="bfl-faq-question" data-bs-target="#bflFaqAnswer10" data-bs-toggle="collapse" type="button">
+<span>Can I join if I’ve never played a sport?</span><span aria-hidden="true" class="bfl-faq-symbol"></span>
 </button>
 </h2>
-<div class="collapse" id="bflFaqAnswer1"><div class="bfl-faq-answer"><p>Built For Life is designed to support young people and their families through age-appropriate training and mentoring. The prototype includes development pathways for ages 6–8, 9–11, 12–14, and 15–17, with activities focused on athletics, character, and everyday growth.</p></div></div>
+<div class="collapse" id="bflFaqAnswer10"><div class="bfl-faq-answer"><p>Yes! You don’t have to be fast or know how to play. Training is a chance to practice things like balancing, running, jumping, and moving with control.</p></div></div>
 </div>
-<div class="bfl-faq-item" data-faq-item="">
+<div class="bfl-faq-item" data-faq-item>
 <h2 class="m-0">
-<button aria-controls="bflFaqAnswer2" aria-expanded="false" class="bfl-faq-question" data-bs-target="#bflFaqAnswer2" data-bs-toggle="collapse" type="button">
-<span>What is the difference between Training, Mentoring, and Combined?</span><span aria-hidden="true" class="bfl-faq-symbol"></span>
+<button aria-controls="bflFaqAnswer11" aria-expanded="false" class="bfl-faq-question" data-bs-target="#bflFaqAnswer11" data-bs-toggle="collapse" type="button">
+<span>What will I do at my first practice?</span><span aria-hidden="true" class="bfl-faq-symbol"></span>
 </button>
 </h2>
-<div class="collapse" id="bflFaqAnswer2"><div class="bfl-faq-answer"><p>Training focuses on movement, athletic foundations, and physical development goals. Mentoring includes age-group lessons, weekly challenges, academic and behavior accountability, and community resources. Combined brings Training and Mentoring together. You can review the options on the <a href="plans-membership.html">Plans &amp; membership</a> page.</p></div></div>
+<div class="collapse" id="bflFaqAnswer11"><div class="bfl-faq-answer"><p>You’ll warm up, learn a few moves, and try activities with the group. Bring water and wear shoes you can run in. If a drill feels confusing, ask your coach to show you again.</p></div></div>
 </div>
-<div class="bfl-faq-item" data-faq-item="">
+<div class="bfl-faq-item" data-faq-item>
 <h2 class="m-0">
-<button aria-controls="bflFaqAnswer3" aria-expanded="false" class="bfl-faq-question" data-bs-target="#bflFaqAnswer3" data-bs-toggle="collapse" type="button">
-<span>How does weekly content unlock?</span><span aria-hidden="true" class="bfl-faq-symbol"></span>
+<button aria-controls="bflFaqAnswer12" aria-expanded="false" class="bfl-faq-question" data-bs-target="#bflFaqAnswer12" data-bs-toggle="collapse" type="button">
+<span>What if I get something wrong?</span><span aria-hidden="true" class="bfl-faq-symbol"></span>
 </button>
 </h2>
-<div class="collapse" id="bflFaqAnswer3"><div class="bfl-faq-answer"><p>The playbook is designed to reveal one step at a time across the month: Learn, Do, Account, and Reflect. Lessons become available on scheduled dates following enrollment. In this private prototype, the unlock dates and lesson statuses are simulated.</p></div></div>
+<div class="collapse" id="bflFaqAnswer12"><div class="bfl-faq-answer"><p>Making mistakes is part of practice. If you miss a step, take a breath and try it again. If you hurt someone’s feelings, you can say sorry and show them you mean it.</p></div></div>
 </div>
-<div class="bfl-faq-item" data-faq-item="">
+<div class="bfl-faq-item" data-faq-item>
 <h2 class="m-0">
-<button aria-controls="bflFaqAnswer4" aria-expanded="false" class="bfl-faq-question" data-bs-target="#bflFaqAnswer4" data-bs-toggle="collapse" type="button">
-<span>Can I make a real payment here?</span><span aria-hidden="true" class="bfl-faq-symbol"></span>
+<button aria-controls="bflFaqAnswer13" aria-expanded="false" class="bfl-faq-question" data-bs-target="#bflFaqAnswer13" data-bs-toggle="collapse" type="button">
+<span>What can I do when I get mad or frustrated?</span><span aria-hidden="true" class="bfl-faq-symbol"></span>
 </button>
 </h2>
-<div class="collapse" id="bflFaqAnswer4"><div class="bfl-faq-answer"><p>No. Membership prices and plan selection are demonstrations only. No payment processor is connected, and you will not be charged by exploring a plan in this prototype.</p></div></div>
+<div class="collapse" id="bflFaqAnswer13"><div class="bfl-faq-answer"><p>Pause, take a slow breath, and tell your coach what happened. You can say, “I need a minute” or “Can you help me try again?”</p></div></div>
 </div>
-<div class="bfl-faq-item" data-faq-item="">
+<div class="bfl-faq-item" data-faq-item>
 <h2 class="m-0">
-<button aria-controls="bflFaqAnswer5" aria-expanded="false" class="bfl-faq-question" data-bs-target="#bflFaqAnswer5" data-bs-toggle="collapse" type="button">
-<span>How do I log in?</span><span aria-hidden="true" class="bfl-faq-symbol"></span>
+<button aria-controls="bflFaqAnswer14" aria-expanded="false" class="bfl-faq-question" data-bs-target="#bflFaqAnswer14" data-bs-toggle="collapse" type="button">
+<span>What’s a weekly challenge?</span><span aria-hidden="true" class="bfl-faq-symbol"></span>
 </button>
 </h2>
-<div class="collapse" id="bflFaqAnswer5"><div class="bfl-faq-answer"><p>Existing members can sign in with their email and password on the Account page. Guests can explore a fictional profile.</p></div></div>
+<div class="collapse" id="bflFaqAnswer14"><div class="bfl-faq-answer"><p>It’s one small thing you practice outside your session, like packing your backpack, taking turns, or putting your shoes away. Pick one and see how many days you can remember it.</p></div></div>
 </div>
-<div class="bfl-faq-item" data-faq-item="">
+<div class="bfl-faq-item" data-faq-item>
 <h2 class="m-0">
-<button aria-controls="bflFaqAnswer6" aria-expanded="false" class="bfl-faq-question" data-bs-target="#bflFaqAnswer6" data-bs-toggle="collapse" type="button">
-<span>How are progress and goals saved?</span><span aria-hidden="true" class="bfl-faq-symbol"></span>
+<button aria-controls="bflFaqAnswer15" aria-expanded="false" class="bfl-faq-question" data-bs-target="#bflFaqAnswer15" data-bs-toggle="collapse" type="button">
+<span>Can I get help with my lesson at home?</span><span aria-hidden="true" class="bfl-faq-symbol"></span>
 </button>
 </h2>
-<div class="collapse" id="bflFaqAnswer6"><div class="bfl-faq-answer"><p>Signed-in members can open their saved progress on another device. Guest entries stay in the browser where they were created.</p></div></div>
+<div class="collapse" id="bflFaqAnswer15"><div class="bfl-faq-answer"><p>Yes. Ask a parent or trusted grown-up to read it with you or help you try the challenge. You can tell your coach what you did the next time you meet.</p></div></div>
 </div>
-<div class="bfl-faq-item" data-faq-item="">
-<h2 class="m-0">
-<button aria-controls="bflFaqAnswer7" aria-expanded="false" class="bfl-faq-question" data-bs-target="#bflFaqAnswer7" data-bs-toggle="collapse" type="button">
-<span>Can parents follow academic and behavior progress?</span><span aria-hidden="true" class="bfl-faq-symbol"></span>
-</button>
-</h2>
-<div class="collapse" id="bflFaqAnswer7"><div class="bfl-faq-answer"><p>The prototype demonstrates academic snapshots, behavior check-ins, and progress tracking for families to explore. Actual parent access to a child's records will require verified accounts, appropriate permissions, and privacy safeguards before launch.</p></div></div>
 </div>
-<div class="bfl-faq-item" data-faq-item="">
+<div data-faq-phase="9–11" hidden>
+<div class="bfl-faq-item" data-faq-item>
 <h2 class="m-0">
-<button aria-controls="bflFaqAnswer8" aria-expanded="false" class="bfl-faq-question" data-bs-target="#bflFaqAnswer8" data-bs-toggle="collapse" type="button">
-<span>Are scholarships or other training packages available?</span><span aria-hidden="true" class="bfl-faq-symbol"></span>
+<button aria-controls="bflFaqAnswer16" aria-expanded="false" class="bfl-faq-question" data-bs-target="#bflFaqAnswer16" data-bs-toggle="collapse" type="button">
+<span>What if I don’t know anybody when I join?</span><span aria-hidden="true" class="bfl-faq-symbol"></span>
 </button>
 </h2>
-<div class="collapse" id="bflFaqAnswer8"><div class="bfl-faq-answer"><p>The plans shown here are illustrative and subject to program approval. Any scholarships, reduced-cost places, or additional training packages would need to be confirmed directly by the Built For Life team; this prototype does not establish eligibility or availability.</p></div></div>
+<div class="collapse" id="bflFaqAnswer16"><div class="bfl-faq-answer"><p>You don’t need to bring a friend. Start by introducing yourself to one person or asking if they want to be your partner for a drill.</p></div></div>
 </div>
-<div class="bfl-faq-item" data-faq-item="">
+<div class="bfl-faq-item" data-faq-item>
 <h2 class="m-0">
-<button aria-controls="bflFaqAnswer9" aria-expanded="false" class="bfl-faq-question" data-bs-target="#bflFaqAnswer9" data-bs-toggle="collapse" type="button">
-<span>How are discussions moderated?</span><span aria-hidden="true" class="bfl-faq-symbol"></span>
+<button aria-controls="bflFaqAnswer17" aria-expanded="false" class="bfl-faq-question" data-bs-target="#bflFaqAnswer17" data-bs-toggle="collapse" type="button">
+<span>What if everyone else seems better than me?</span><span aria-hidden="true" class="bfl-faq-symbol"></span>
 </button>
 </h2>
-<div class="collapse" id="bflFaqAnswer9"><div class="bfl-faq-answer"><p>The Huddle is a private practice space. Only you can see your saved practice conversations. Before real members participate, the platform will need community rules, reporting and blocking tools, role-based moderation, and youth-safety protections.</p></div></div>
+<div class="collapse" id="bflFaqAnswer17"><div class="bfl-faq-answer"><p>Pick one thing you want to improve and compare it with where you started. Maybe you can change direction without losing your balance, or finish a drill you couldn’t finish last week. That’s progress.</p></div></div>
+</div>
+<div class="bfl-faq-item" data-faq-item>
+<h2 class="m-0">
+<button aria-controls="bflFaqAnswer18" aria-expanded="false" class="bfl-faq-question" data-bs-target="#bflFaqAnswer18" data-bs-toggle="collapse" type="button">
+<span>What if my friends want me to do something I know is wrong?</span><span aria-hidden="true" class="bfl-faq-symbol"></span>
+</button>
+</h2>
+<div class="collapse" id="bflFaqAnswer18"><div class="bfl-faq-answer"><p>Practice a short answer you can actually say: “Nah, I’m not doing that.” You can walk away or get a trusted adult if they keep pushing.</p></div></div>
+</div>
+<div class="bfl-faq-item" data-faq-item>
+<h2 class="m-0">
+<button aria-controls="bflFaqAnswer19" aria-expanded="false" class="bfl-faq-question" data-bs-target="#bflFaqAnswer19" data-bs-toggle="collapse" type="button">
+<span>What’s a good first goal?</span><span aria-hidden="true" class="bfl-faq-symbol"></span>
+</button>
+</h2>
+<div class="collapse" id="bflFaqAnswer19"><div class="bfl-faq-answer"><p>Choose something you can do and count. Instead of “be more responsible,” try “pack my school bag before bed three nights this week.”</p></div></div>
+</div>
+<div class="bfl-faq-item" data-faq-item>
+<h2 class="m-0">
+<button aria-controls="bflFaqAnswer20" aria-expanded="false" class="bfl-faq-question" data-bs-target="#bflFaqAnswer20" data-bs-toggle="collapse" type="button">
+<span>What if I miss a challenge or forget my goal?</span><span aria-hidden="true" class="bfl-faq-symbol"></span>
+</button>
+</h2>
+<div class="collapse" id="bflFaqAnswer20"><div class="bfl-faq-answer"><p>Be honest about what happened. Make the next step smaller or set a reminder so you can try again. Your coach or mentor can help you figure out what got in the way.</p></div></div>
+</div>
+<div class="bfl-faq-item" data-faq-item>
+<h2 class="m-0">
+<button aria-controls="bflFaqAnswer21" aria-expanded="false" class="bfl-faq-question" data-bs-target="#bflFaqAnswer21" data-bs-toggle="collapse" type="button">
+<span>How can I be a leader if I’m not the best player?</span><span aria-hidden="true" class="bfl-faq-symbol"></span>
+</button>
+</h2>
+<div class="collapse" id="bflFaqAnswer21"><div class="bfl-faq-answer"><p>Encourage a teammate, own your mistakes, or help someone learn a drill. You don’t need to be the captain for people to count on you.</p></div></div>
+</div>
+</div>
+<div data-faq-phase="12–14" hidden>
+<div class="bfl-faq-item" data-faq-item>
+<h2 class="m-0">
+<button aria-controls="bflFaqAnswer22" aria-expanded="false" class="bfl-faq-question" data-bs-target="#bflFaqAnswer22" data-bs-toggle="collapse" type="button">
+<span>Is mentoring just another class where someone tells me what to do?</span><span aria-hidden="true" class="bfl-faq-symbol"></span>
+</button>
+</h2>
+<div class="collapse" id="bflFaqAnswer22"><div class="bfl-faq-answer"><p>No. You’ll work through situations you actually face at school, in sports, and online. The point is to think through your choices and practice a response you’d really use.</p></div></div>
+</div>
+<div class="bfl-faq-item" data-faq-item>
+<h2 class="m-0">
+<button aria-controls="bflFaqAnswer23" aria-expanded="false" class="bfl-faq-question" data-bs-target="#bflFaqAnswer23" data-bs-toggle="collapse" type="button">
+<span>How do I fit this in with school and sports?</span><span aria-hidden="true" class="bfl-faq-symbol"></span>
+</button>
+</h2>
+<div class="collapse" id="bflFaqAnswer23"><div class="bfl-faq-answer"><p>Pick one weekly challenge that fits what you already do. If your goal is to stay composed, try it at your next practice. If it’s to manage your time, start with how you get ready for school tomorrow.</p></div></div>
+</div>
+<div class="bfl-faq-item" data-faq-item>
+<h2 class="m-0">
+<button aria-controls="bflFaqAnswer24" aria-expanded="false" class="bfl-faq-question" data-bs-target="#bflFaqAnswer24" data-bs-toggle="collapse" type="button">
+<span>What if I’m trying to fit in, but my friends are pushing me to act different?</span><span aria-hidden="true" class="bfl-faq-symbol"></span>
+</button>
+</h2>
+<div class="collapse" id="bflFaqAnswer24"><div class="bfl-faq-answer"><p>Ask yourself what you’d choose if nobody were watching. Mentoring gives you a place to practice saying no, walking away, or speaking up without turning every disagreement into a fight.</p></div></div>
+</div>
+<div class="bfl-faq-item" data-faq-item>
+<h2 class="m-0">
+<button aria-controls="bflFaqAnswer25" aria-expanded="false" class="bfl-faq-question" data-bs-target="#bflFaqAnswer25" data-bs-toggle="collapse" type="button">
+<span>What if I lose my cool with a coach, teacher, or friend?</span><span aria-hidden="true" class="bfl-faq-symbol"></span>
+</button>
+</h2>
+<div class="collapse" id="bflFaqAnswer25"><div class="bfl-faq-answer"><p>Give yourself a chance to cool down. Then own your part and say what you’ll do differently next time. You can disagree and still handle the conversation with respect.</p></div></div>
+</div>
+<div class="bfl-faq-item" data-faq-item>
+<h2 class="m-0">
+<button aria-controls="bflFaqAnswer26" aria-expanded="false" class="bfl-faq-question" data-bs-target="#bflFaqAnswer26" data-bs-toggle="collapse" type="button">
+<span>Do I have to talk about personal stuff in front of the group?</span><span aria-hidden="true" class="bfl-faq-symbol"></span>
+</button>
+</h2>
+<div class="collapse" id="bflFaqAnswer26"><div class="bfl-faq-answer"><p>No. You can join the discussion without sharing private details. If something is bothering you, talk to a trusted adult rather than posting about it in the group.</p></div></div>
+</div>
+<div class="bfl-faq-item" data-faq-item>
+<h2 class="m-0">
+<button aria-controls="bflFaqAnswer27" aria-expanded="false" class="bfl-faq-question" data-bs-target="#bflFaqAnswer27" data-bs-toggle="collapse" type="button">
+<span>How do I know if I’m actually getting better?</span><span aria-hidden="true" class="bfl-faq-symbol"></span>
+</button>
+</h2>
+<div class="collapse" id="bflFaqAnswer27"><div class="bfl-faq-answer"><p>Use your check-ins to point to something you did differently. Maybe you stepped away from an argument, followed through without a reminder, or helped a teammate reset after a mistake. Those examples tell you more than a checked box.</p></div></div>
+</div>
+</div>
+<div data-faq-phase="15–17" hidden>
+<div class="bfl-faq-item" data-faq-item>
+<h2 class="m-0">
+<button aria-controls="bflFaqAnswer28" aria-expanded="false" class="bfl-faq-question" data-bs-target="#bflFaqAnswer28" data-bs-toggle="collapse" type="button">
+<span>What if I don’t know what I want to do after graduation?</span><span aria-hidden="true" class="bfl-faq-symbol"></span>
+</button>
+</h2>
+<div class="collapse" id="bflFaqAnswer28"><div class="bfl-faq-answer"><p>You don’t have to decide today. Start by exploring a path that interests you, whether that’s college, a trade, the military, a job, entrepreneurship, or continuing your sport. Find out what that path requires and choose one next step.</p></div></div>
+</div>
+<div class="bfl-faq-item" data-faq-item>
+<h2 class="m-0">
+<button aria-controls="bflFaqAnswer29" aria-expanded="false" class="bfl-faq-question" data-bs-target="#bflFaqAnswer29" data-bs-toggle="collapse" type="button">
+<span>Can I join if I’m not trying to play sports after high school?</span><span aria-hidden="true" class="bfl-faq-symbol"></span>
+</button>
+</h2>
+<div class="collapse" id="bflFaqAnswer29"><div class="bfl-faq-answer"><p>Yes. Training can help you stay active and build good habits. Mentoring helps you apply those habits to school, work, relationships, and whatever comes next.</p></div></div>
+</div>
+<div class="bfl-faq-item" data-faq-item>
+<h2 class="m-0">
+<button aria-controls="bflFaqAnswer30" aria-expanded="false" class="bfl-faq-question" data-bs-target="#bflFaqAnswer30" data-bs-toggle="collapse" type="button">
+<span>Will this help me with real-life stuff like money and managing my time?</span><span aria-hidden="true" class="bfl-faq-symbol"></span>
+</button>
+</h2>
+<div class="collapse" id="bflFaqAnswer30"><div class="bfl-faq-answer"><p>Yes. You’ll practice skills such as planning your week, building a basic budget, following through on commitments, and communicating when people are counting on you.</p></div></div>
+</div>
+<div class="bfl-faq-item" data-faq-item>
+<h2 class="m-0">
+<button aria-controls="bflFaqAnswer31" aria-expanded="false" class="bfl-faq-question" data-bs-target="#bflFaqAnswer31" data-bs-toggle="collapse" type="button">
+<span>How do I balance this with practice, a job, and school?</span><span aria-hidden="true" class="bfl-faq-symbol"></span>
+</button>
+</h2>
+<div class="collapse" id="bflFaqAnswer31"><div class="bfl-faq-answer"><p>Look at your actual week before setting a goal. Put fixed commitments on your calendar first, then pick one action you can repeat. A plan you can follow is better than a packed schedule you abandon.</p></div></div>
+</div>
+<div class="bfl-faq-item" data-faq-item>
+<h2 class="m-0">
+<button aria-controls="bflFaqAnswer32" aria-expanded="false" class="bfl-faq-question" data-bs-target="#bflFaqAnswer32" data-bs-toggle="collapse" type="button">
+<span>How do I lead without acting like I have everything figured out?</span><span aria-hidden="true" class="bfl-faq-symbol"></span>
+</button>
+</h2>
+<div class="collapse" id="bflFaqAnswer32"><div class="bfl-faq-answer"><p>Be clear about what you know, own what you don’t, and do what you said you’d do. In practice that might mean helping a younger teammate, admitting when you made a mistake, or following through when nobody reminds you.</p></div></div>
+</div>
+<div class="bfl-faq-item" data-faq-item>
+<h2 class="m-0">
+<button aria-controls="bflFaqAnswer33" aria-expanded="false" class="bfl-faq-question" data-bs-target="#bflFaqAnswer33" data-bs-toggle="collapse" type="button">
+<span>What should I work toward during the 12-month mentoring program?</span><span aria-hidden="true" class="bfl-faq-symbol"></span>
+</button>
+</h2>
+<div class="collapse" id="bflFaqAnswer33"><div class="bfl-faq-answer"><p>Build a plan you can use after the program: what matters to you, what habits support it, and what you’ll do next. Use your weekly challenges and check-ins to see what’s working and adjust what isn’t.</p></div></div>
+</div>
 </div>
 </div>
 <div class="bfl-faq-empty" hidden="" id="bflFaqEmpty">

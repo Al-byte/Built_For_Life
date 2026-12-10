@@ -6,13 +6,16 @@ import { initializeNavigation } from '../navigation.js';
 import { showToast } from '../common.js';
 import { supabase } from '../supabase-client.js';
 import { readJson, writeJson, member, enrollment } from '../member-store.js';
+import { studentPathway } from '../student-pathway.js';
 
 initializeNavigation('help-faqs');
 
 (() => {
   'use strict';
   const search = document.getElementById('bflFaqSearch');
-  const rows = [...document.querySelectorAll('[data-faq-item]')];
+  const group = member && [...document.querySelectorAll('[data-faq-phase]')]
+    .find(section => section.dataset.faqPhase === studentPathway);
+  const rows = group ? [...group.querySelectorAll('[data-faq-item]')] : [];
   const empty = document.getElementById('bflFaqEmpty');
   const status = document.getElementById('bflFaqSearchStatus');
   const normalize = value => String(value).normalize('NFKD').toLocaleLowerCase().trim();
@@ -27,13 +30,19 @@ initializeNavigation('help-faqs');
     empty.hidden = visible !== 0;
     status.textContent = query ? `${visible} matching question${visible === 1 ? '' : 's'}` : `Showing all ${visible} questions`;
   };
-  search.addEventListener('input', updateSearch);
-  document.getElementById('bflFaqClear').addEventListener('click', () => {
-    search.value = '';
+  if (group) {
+    group.hidden = false;
+    document.getElementById('bflFaqSearchWrap').hidden = false;
+    search.addEventListener('input', updateSearch);
+    document.getElementById('bflFaqClear').addEventListener('click', () => {
+      search.value = '';
+      updateSearch();
+      search.focus();
+    });
     updateSearch();
-    search.focus();
-  });
-  updateSearch();
+  } else {
+    document.getElementById('bflFaqNoPathway').hidden = false;
+  }
 
   const feedbackModal = document.getElementById('bflFaqFeedbackModal');
   const feedbackForm = document.getElementById('bflFaqFeedbackForm');
