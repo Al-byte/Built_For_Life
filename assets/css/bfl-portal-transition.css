@@ -1,0 +1,17 @@
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-group(root) {
+  animation-duration: 1ms;
+}
+
+:active-view-transition-type(portal-pending)::view-transition-group(root),
+:active-view-transition-type(portal-pending)::view-transition-old(root),
+:active-view-transition-type(portal-pending)::view-transition-new(root) {
+  animation: none;
+}
+
+:active-view-transition-type(portal-pending)::view-transition-new(root) {
+  opacity: 0;
+}

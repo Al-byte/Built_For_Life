@@ -9,6 +9,8 @@ import { connectNextSteps } from './next-steps.js';
 import { supabase } from './supabase-client.js';
 
 export function initializeNavigation(page) {
+  // Let the page finish its synchronous setup before revealing the destination.
+  setTimeout(() => window.dispatchEvent(new Event('bfl-portal-render-ready')), 0);
   initializeScrollingHeader();
   initializeNotifications(page);
   const sidebar = document.getElementById('bflSidebar');
