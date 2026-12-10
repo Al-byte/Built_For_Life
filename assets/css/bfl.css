@@ -29,27 +29,6 @@
   box-sizing: border-box;
 }
 
-.bfl-access-status {
-  position: fixed;
-  inset-block-start: 1rem;
-  inset-inline-end: 1rem;
-  max-width: calc(100% - 2rem);
-  padding: .5rem .75rem;
-  border: 1px solid #e0e5d9;
-  border-radius: .5rem;
-  background: #fff;
-  font-size: .875rem;
-  visibility: hidden;
-  animation: bfl-show-access-status 1ms step-end 400ms forwards;
-}
-.bfl-access-status a {
-  margin-inline-start: .5rem;
-  text-decoration: underline;
-}
-@keyframes bfl-show-access-status {
-  to { visibility: visible; }
-}
-html[data-portal-ready] .bfl-access-status,
 html[data-portal-page]:not([data-portal-ready]) body:not(.bfl-page--account) > :is(.bfl-main, .bfl-sidebar),
 html[data-portal-page]:not([data-portal-ready]) .bfl-page--account :is(.bfl-sidebar, .bfl-topbar, .bfl-account-grid > .col-xl-7, .bfl-account-grid > .col-xl-5) {
   display: none !important;
